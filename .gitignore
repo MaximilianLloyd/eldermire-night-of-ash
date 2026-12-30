@@ -3,3 +3,7 @@ dist/
 .DS_Store
 *.log
 .sculta_previews/
+.anim_test_shots/
+__pycache__/
+*.pyc
+

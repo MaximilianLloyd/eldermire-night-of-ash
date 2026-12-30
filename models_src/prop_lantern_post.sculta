@@ -1,0 +1,45 @@
+# Tall Curved Wrought-Iron Roadside Lamppost — Hanging Glowing Amber Lantern (~3.8m tall)
+
+# Stepped hexagonal moss-stone plinth base
+_base1 = cone(0.35, 0.29, 0.22, segs=6) | move(0, 0, 0.11)
+_base2 = cone(0.24, 0.17, 0.26, segs=6) | move(0, 0, 0.35)
+stone_base = _base1 | add(_base2) | flat() | mat("moss_basalt", color=(0.20, 0.22, 0.21), metallic=0.05, roughness=0.92)
+
+# Tall tapered wrought-iron shaft with gothic collars & crossbar
+_shaft = cone(0.105, 0.052, 2.78, segs=6) | move(0, 0, 1.84)
+_col1 = cyl(0.135, 0.08, segs=6) | move(0, 0, 0.50)
+_col2 = cyl(0.105, 0.07, segs=6) | move(0, 0, 1.45)
+_col3 = cyl(0.088, 0.07, segs=6) | move(0, 0, 2.72)
+_crossbar = cyl(0.022, 0.56, segs=6, axis="x") | move(0, 0, 2.86)
+_bar_cap_l = sphere(0.036, segs=5, rings=4) | move(-0.29, 0, 2.86)
+_bar_cap_r = _bar_cap_l | mirror("x")
+
+# Sweeping curved wrought-iron shepherd's crook projecting forward (-Y) up to ~3.80m
+_crook = extrude2d([
+  (0.04, 3.16), (0.04, 3.44), (-0.08, 3.68), (-0.28, 3.80), (-0.54, 3.79),
+  (-0.76, 3.66), (-0.86, 3.46), (-0.82, 3.34), (-0.75, 3.38), (-0.78, 3.46),
+  (-0.70, 3.60), (-0.52, 3.70), (-0.30, 3.71), (-0.14, 3.60), (-0.04, 3.40), (-0.04, 3.16)
+], -0.038, 0.038, plane="yz")
+
+# Decorative forged diagonal strut & gothic scroll ring bracing under the crook
+_brace_bar = box(0.038, 0.048, 1.06) | rot(26, 0, 0) | move(0, -0.22, 3.28)
+_scroll_ring = torus(0.115, 0.020, segs=8, rings=5) | rot(0, 90, 0) | move(0, -0.20, 3.48)
+_brace = _brace_bar | add(_scroll_ring)
+
+# Hanging iron link & hexagonal gothic lantern cage suspended below crook tip at y=-0.80
+_hang_ring = torus(0.042, 0.011, segs=8, rings=5) | rot(90, 0, 0) | move(0, -0.80, 3.34)
+_lan_spire = cone(0.055, 0.012, 0.10, segs=6) | move(0, -0.80, 3.26)
+_lan_roof = cone(0.22, 0.045, 0.16, segs=6) | move(0, -0.80, 3.15)
+_lan_rim_t = pipe(0.20, 0.155, 0.036, segs=6) | move(0, -0.80, 3.07)
+_lan_dish = cone(0.105, 0.175, 0.10, segs=6) | move(0, -0.80, 2.66)
+_lan_drop = cone(0.065, 0.010, 0.11, segs=6) | rot(180, 0, 0) | move(0, -0.80, 2.57)
+_lan_bar = box(0.022, 0.022, 0.40) | move(0.162, 0, 2.88)
+_lan_bars = (_lan_bar | radial(6, r=0, axis="z")) | move(0, -0.80, 0)
+
+iron_post = _shaft | add(_col1) | add(_col2) | add(_col3) | add(_crossbar) | add(_bar_cap_l) | add(_bar_cap_r) | add(_crook) | add(_brace) | add(_hang_ring) | add(_lan_spire) | add(_lan_roof) | add(_lan_rim_t) | add(_lan_dish) | add(_lan_drop) | add(_lan_bars) | flat() | mat("wrought_iron", color=(0.14, 0.14, 0.16), metallic=0.80, roughness=0.50)
+
+# Glowing warm amber lantern glass & flame core inside the hanging cage
+_amber_core = revolve([
+  (0.085, 2.71), (0.132, 2.89), (0.125, 3.05), (0.045, 3.09), (0.0, 3.10)
+], segs=6) | move(0, -0.80, 0)
+amber_lantern = _amber_core | flat() | mat("lantern_amber", color=(1.0, 0.72, 0.24), emissive=(1.0, 0.58, 0.12), roughness=0.14)

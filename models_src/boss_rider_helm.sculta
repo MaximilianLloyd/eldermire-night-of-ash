@@ -1,0 +1,33 @@
+# Spectral Rider Helm — Horned Spectral Iron Crown Helm
+# Faces Sculta -Y (glTF +Z) to match enemy/boss rig forward convention
+
+# Elongated dread iron skull & flaring cheekplates with recessed angled V-visor
+_skull = revolve([
+  (0.22, 0.0), (0.25, 0.14), (0.26, 0.30), (0.23, 0.44), (0.14, 0.54), (0.0, 0.58)
+], segs=8)
+_jaw_guard = extrude2d([(-0.18, 0.04), (0.0, 0.0), (0.18, 0.04), (0.15, 0.20), (0.0, 0.15), (-0.15, 0.20)], -0.255, -0.14, plane="xz")
+_visor_cut = box(0.36, 0.18, 0.065) | move(0, -0.22, 0.28)
+_mouth_cut = box(0.024, 0.10, 0.09) | move(0, -0.22, 0.10)
+_crest = extrude2d([(0.0, 0.38), (-0.14, 0.54), (0.04, 0.64), (0.24, 0.52), (0.22, 0.26), (0.14, 0.34)], -0.022, 0.022, plane="yz")
+helm_iron = _skull | add(_jaw_guard) | add(_crest) | cut(_visor_cut) | cut(_mouth_cut) | flat() | mat("dread_iron", color=(0.14, 0.15, 0.19), metallic=0.80, roughness=0.42)
+
+# Jagged spectral-iron crown band, soaring lancet spires & sweeping warlord horns
+_crown_band = pipe(0.275, 0.225, 0.085, segs=8) | move(0, 0, 0.41)
+_brow_prow = extrude2d([(-0.065, 0.36), (0.0, 0.85), (0.065, 0.36), (0.0, 0.23)], -0.268, -0.205, plane="xz")
+_spire_r = extrude2d([(-0.048, 0.42), (0.0, 0.74), (0.048, 0.42)], -0.026, 0.026, plane="xz") | move(0, -0.23, 0) | rot(0, 0, 52)
+_spire_b = extrude2d([(-0.044, 0.42), (0.0, 0.68), (0.044, 0.42)], -0.024, 0.024, plane="xz") | move(0, -0.23, 0) | rot(0, 0, 128)
+_spires = _brow_prow | add(_spire_r) | add(_spire_r | mirror("x")) | add(_spire_b) | add(_spire_b | mirror("x"))
+
+# Sweeping curved horned warlord antlers arcing outward, forward (-Y) & skyward
+_horn_path = bezier([
+  (0.20, -0.02, 0.34), (0.38, -0.06, 0.40), (0.48, -0.18, 0.56), (0.44, -0.28, 0.80)
+], segs=7)
+_horn_r = sweep(regpoly2d(6, 0.062), _horn_path, scales=[1.0, 0.72, 0.42, 0.06], cap="flat")
+_gorget = pipe(0.255, 0.205, 0.055, segs=8) | move(0, 0, 0.028)
+crown_horns = _crown_band | add(_spires) | add(_horn_r) | add(_horn_r | mirror("x")) | add(_gorget) | flat() | mat("spectral_steel", color=(0.34, 0.38, 0.45), metallic=0.86, roughness=0.34)
+
+# Piercing ghostfire spectral eyes recessed in visor & brow rune diamond
+_eye_l = box(0.088, 0.042, 0.032) | rot(0, 0, 14) | move(-0.085, -0.21, 0.28)
+_eye_r = _eye_l | mirror("x")
+_brow_gem = cone(0.038, 0.008, 0.045, segs=4) | rot(90, 0, 0) | move(0, -0.280, 0.46)
+spectral_eyes = _eye_l | add(_eye_r) | add(_brow_gem) | flat() | mat("wraith_fire", color=(0.30, 0.96, 1.0), emissive=(0.25, 0.92, 1.0), roughness=0.14)

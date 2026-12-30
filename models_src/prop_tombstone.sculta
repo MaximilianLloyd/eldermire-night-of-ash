@@ -1,0 +1,33 @@
+# Gothic Celtic-Cross Tombstone — Weathered Headstone on Stone Plinth
+# Grounded at z=0, front face toward Sculta -Y (glTF +Z)
+
+# Two-tiered weathered stone plinth
+_base1 = box(1.16, 0.74, 0.22) | bevel("top_rim", 0.04, segs=1) | move(0, 0, 0.11)
+_base2 = box(0.88, 0.54, 0.18) | bevel("top_rim", 0.035, segs=1) | move(0, 0, 0.30)
+plinth = _base1 | add(_base2) | flat() | mat("weathered_basalt", color=(0.20, 0.22, 0.23), metallic=0.05, roughness=0.94)
+
+# Celtic-cross headstone with notched weather chip & carved wheel halo
+_shaft_pts = [
+  (-0.24, 0.36), (0.24, 0.36), (0.20, 1.06), (0.15, 1.14), (0.19, 1.22),
+  (0.18, 1.32), (0.48, 1.28), (0.50, 1.56), (0.17, 1.52), (0.16, 1.94),
+  (0.0, 2.02), (-0.16, 1.94), (-0.17, 1.52), (-0.48, 1.56), (-0.46, 1.28),
+  (-0.18, 1.32), (-0.21, 0.86)
+]
+_cross_slab = extrude2d(_shaft_pts, -0.11, 0.11, plane="xz")
+_celtic_ring = pipe(0.35, 0.24, 0.14, segs=12) | rot(90, 0, 0) | move(0, 0, 1.42)
+_epitaph_recess = box(0.24, 0.045, 0.52) | move(0, -0.105, 0.82)
+headstone = _cross_slab | add(_celtic_ring) | cut(_epitaph_recess) | flat() | mat("grave_granite", color=(0.28, 0.30, 0.31), metallic=0.06, roughness=0.92)
+
+# Carved central stone boss & raised cross-medallion on front (-Y) face
+_boss_outer = cone(0.11, 0.085, 0.045, segs=6) | rot(90, 0, 0) | move(0, -0.125, 1.42)
+_boss_tip = cone(0.065, 0.015, 0.04, segs=4) | rot(90, 0, 0) | move(0, -0.155, 1.42)
+_inscr1 = box(0.16, 0.024, 0.032) | move(0, -0.095, 0.96)
+_inscr2 = box(0.12, 0.024, 0.032) | move(0, -0.095, 0.84)
+_inscr3 = box(0.14, 0.024, 0.032) | move(0, -0.095, 0.72)
+carved_relief = _boss_outer | add(_boss_tip) | add(_inscr1) | add(_inscr2) | add(_inscr3) | flat() | mat("pale_limestone", color=(0.38, 0.40, 0.39), metallic=0.08, roughness=0.88)
+
+# Low-poly faceted creeping cemetery moss clinging to plinth corner & cross arm
+_m1 = sphere(1.0, segs=6, rings=4) | scale(0.22, 0.14, 0.07) | move(-0.34, -0.18, 0.22)
+_m2 = sphere(1.0, segs=6, rings=4) | scale(0.16, 0.12, 0.06) | move(0.28, 0.14, 0.38)
+_m3 = sphere(1.0, segs=6, rings=4) | scale(0.14, 0.11, 0.055) | move(-0.32, 0.02, 1.56)
+moss = _m1 | add(_m2) | add(_m3) | flat() | mat("grave_moss", color=(0.15, 0.23, 0.14), metallic=0.02, roughness=0.96)

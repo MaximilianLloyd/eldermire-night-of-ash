@@ -13,6 +13,7 @@ async function boot(): Promise<void> {
   await preloadHeroModels();
 
   const engine = new GameEngine(canvas, uiRoot);
+  await engine.initPhysics();
   (window as unknown as { __ELDERMIRE__?: GameEngine }).__ELDERMIRE__ = engine;
 }
 

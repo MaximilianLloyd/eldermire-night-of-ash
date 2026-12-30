@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+/**
+ * Pre-commit token-size guardrail hook.
+ * Prevents staging agent-authored files over 5,000 tokens (tokens = bytes / 4 => 20,000 bytes).
+ * Runs ONLY on staged files (added, copied, or modified) using the staged index blob size.
+ * Ignores lockfiles, binary/compiled assets, generated/codegen files, and build outputs.
+ */
+
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+
+const MAX_TOKENS = 5000;
+const BYTES_PER_TOKEN = 4;
+const MAX_BYTES = MAX_TOKENS * BYTES_PER_TOKEN; // 20,000 bytes
+
+const IGNORED_BASENAMES = new Set([
+  'package-lock.json',
+  'pnpm-lock.yaml',
+  'yarn.lock',
+  'bun.lock',
+  'bun.lockb',
+  'Cargo.lock',
+  'poetry.lock',
+  'Pipfile.lock',
+  'composer.lock',
+  'Gemfile.lock',
+  'go.sum',
+  'flake.lock',
+]);
+
+const IGNORED_EXTENSIONS = new Set([
+  '.glb', '.gltf', '.bin', '.obj', '.fbx', '.stl', '.3mf', '.blend',
+  '.wav', '.mp3', '.ogg', '.flac', '.m4a', '.aac', '.opus',
+  '.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.ico', '.psd', '.tga',
+  '.woff', '.woff2', '.ttf', '.otf', '.eot',
+  '.mp4', '.webm', '.mov', '.pdf', '.zip', '.tar', '.gz', '.wasm', '.map', '.snap',
+]);
+
+const IGNORED_PATH_PREFIXES = [
+  'dist/',
+  'build/',
+  'out/',
+  'coverage/',
+  'node_modules/',
+  'vendor/',
+  'public/models/',
+  'public/sfx/',
+  'generated/',
+  'src/generated/',
+];
+
+const IGNORED_PATTERNS = [
+  /\.generated\.[^/]+$/i,
+  /\.gen\.[^/]+$/i,
+  /\.pb\.[^/]+$/i,
+  /\.min\.[^/]+$/i,
+  /\.bundle\.[^/]+$/i,
+  /\.d\.ts$/i,
+  /(^|\/)__snapshots__\//i,
+];
+
+function isIgnoredFile(filePath) {
+  const normalized = filePath.replace(/\\/g, '/');
+  const base = path.basename(normalized);
+  const ext = path.extname(normalized).toLowerCase();
+
+  if (IGNORED_BASENAMES.has(base)) return true;
+  if (IGNORED_EXTENSIONS.has(ext)) return true;
+  if (IGNORED_PATH_PREFIXES.some((prefix) => normalized.startsWith(prefix))) return true;
+  if (IGNORED_PATTERNS.some((re) => re.test(normalized))) return true;
+  return false;
+}
+
+function getStagedFiles() {
+  const out = execFileSync(
+    'git',
+    ['diff', '--cached', '--name-only', '--diff-filter=ACM', '-z'],
+    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
+  );
+  return out.split('\0').filter(Boolean);
+}
+
+function getStagedByteSize(filePath) {
+  const out = execFileSync('git', ['cat-file', '-s', `:${filePath}`], { encoding: 'utf8' });
+  return Number.parseInt(out.trim(), 10);
+}
+
+function isBinaryBlob(filePath) {
+  try {
+    const out = execFileSync('git', ['diff', '--cached', '--numstat', '--', filePath], {
+      encoding: 'utf8',
+    });
+    return out.startsWith('-\t-\t');
+  } catch {
+    return false;
+  }
+}
+
+function main() {
+  const staged = getStagedFiles();
+  if (staged.length === 0) process.exit(0);
+
+  const violations = [];
+
+  for (const filePath of staged) {
+    if (isIgnoredFile(filePath)) continue;
+    if (isBinaryBlob(filePath)) continue;
+
+    const bytes = getStagedByteSize(filePath);
+    const tokens = bytes / BYTES_PER_TOKEN;
+    if (tokens > MAX_TOKENS) {
+      violations.push({ filePath, bytes, tokens });
+    }
+  }
+
+  if (violations.length === 0) process.exit(0);
+
+  violations.sort((a, b) => b.bytes - a.bytes);
+
+  console.error('');
+  console.error('========================================================================');
+  console.error(`PRE-COMMIT BLOCKED: ${violations.length} staged file(s) exceed ${MAX_TOKENS.toLocaleString()} tokens (${MAX_BYTES.toLocaleString()} bytes)`);
+  console.error('Rule: tokens = bytes / 4  |  Only agent-authored staged files are checked.');
+  console.error('========================================================================');
+  console.error('');
+  for (const v of violations) {
+    const overTokens = Math.ceil(v.tokens - MAX_TOKENS);
+    console.error(
+      `  [TOO LARGE] ${v.filePath}` +
+        `\n              ${Math.ceil(v.tokens).toLocaleString()} tokens (${v.bytes.toLocaleString()} bytes) — over limit by +${overTokens.toLocaleString()} tokens`
+    );
+  }
+  console.error('');
+  console.error('HOW TO FIX — EXPLICIT FILE-SPLITTING INSTRUCTIONS:');
+  console.error('  1. NEVER bypass this hook with --no-verify. Split each file cleanly into');
+  console.error('     focused, cohesive submodules under 5,000 tokens (<= 20,000 bytes) each.');
+  console.error('  2. Separate DATA from LOGIC:');
+  console.error('     - Move large static catalogs, tables, presets, SVG strings, lore text,');
+  console.error('       or coordinate lists into `<module>Data.ts` or `<module>/catalog.ts`.');
+  console.error('  3. Split by COHESIVE SUB-RESPONSIBILITY into a directory (`src/game/<name>/`):');
+  console.error('     - 3D/Rendering: separate geometry builders, materials/shaders, and runtime loop.');
+  console.error('     - Animations: separate locomotion/roll, melee combos, first-person, and utils.');
+  console.error('     - Audio/DSP: separate voice synth helpers, ambient beds, and spatial routing.');
+  console.error('     - UI/Modals: separate styles (`*.css`), markup templates, and event controllers.');
+  console.error('     - Scripts/Tests: separate test runner harness from individual test suites.');
+  console.error('  4. Preserve public imports with a thin barrel/facade file (e.g. `foo.ts`');
+  console.error('     re-exporting from `./foo/*`) so callers do not break.');
+  console.error('  5. Re-stage the split files (`git add ...`), verify `npm run build`, and commit.');
+  console.error('');
+  process.exit(1);
+}
+
+main();

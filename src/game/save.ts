@@ -137,6 +137,15 @@ function sanitizeStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string');
 }
 
+function sanitizeNumberRecord(value: unknown): Record<string, number> {
+  if (!isRecord(value)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (isNonNegativeFinite(v)) out[k] = Math.floor(v);
+  }
+  return out;
+}
+
 function mergeSettings(rawSettings: unknown): GameSettings {
   if (!isRecord(rawSettings)) {
     return { ...DEFAULT_SETTINGS };
@@ -320,6 +329,14 @@ export function loadSaveData(): SaveDataV1 | null {
           : 0,
       },
       settings: mergeSettings(parsed.settings),
+      claimedNpcGifts: sanitizeStringArray(parsed.claimedNpcGifts),
+      ownedBoons: sanitizeNumberRecord(parsed.ownedBoons),
+      pendingBoonDrafts: isNonNegativeFinite(parsed.pendingBoonDrafts)
+        ? Math.floor(parsed.pendingBoonDrafts)
+        : 0,
+      defeatedHorrors: sanitizeStringArray(parsed.defeatedHorrors),
+      bestiaryKills: sanitizeNumberRecord(parsed.bestiaryKills),
+      encounteredBestiary: sanitizeStringArray(parsed.encounteredBestiary),
     };
   } catch {
     return null;

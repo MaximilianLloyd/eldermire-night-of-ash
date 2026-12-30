@@ -1,0 +1,25 @@
+# Staved Medieval Wooden Barrel — Bulged Cask with 3 Riveted Iron Hoops (~0.85m tall)
+
+# Faceted 10-stave bulged barrel body with recessed top lid & chime rim
+_cask = revolve([
+  (0.23, 0.0), (0.255, 0.09), (0.292, 0.25), (0.312, 0.425),
+  (0.292, 0.60), (0.255, 0.76), (0.23, 0.85),
+  (0.202, 0.85), (0.202, 0.805), (0.0, 0.805)
+], segs=10)
+
+# Wooden bung plug protruding on the front belly (-Y) + lid cross-batten
+_bung = cyl(0.028, 0.055, segs=6) | rot(90, 0, 0) | move(0, -0.312, 0.425)
+_lid_seam = box(0.39, 0.03, 0.018) | move(0, 0, 0.810)
+barrel_wood = _cask | add(_bung) | add(_lid_seam) | flat() | mat("aged_cask_oak", color=(0.24, 0.16, 0.10), metallic=0.06, roughness=0.88)
+
+# 3 heavy forged iron hoops contoured to the stave profile
+_hoop_bot = pipe(0.298, 0.252, 0.064, segs=10) | move(0, 0, 0.165)
+_hoop_mid = pipe(0.326, 0.285, 0.072, segs=10) | move(0, 0, 0.425)
+_hoop_top = pipe(0.298, 0.252, 0.064, segs=10) | move(0, 0, 0.685)
+
+# Faceted iron rivets seated along each of the 3 hoops (aligned to flat hoop facets)
+_riv_bot = box(0.018, 0.020, 0.020) | move(0.289, 0, 0.165) | rot(0, 0, 18) | radial(10, r=0, axis="z")
+_riv_mid = box(0.018, 0.022, 0.022) | move(0.317, 0, 0.425) | rot(0, 0, 18) | radial(10, r=0, axis="z")
+_riv_top = box(0.018, 0.020, 0.020) | move(0.289, 0, 0.685) | rot(0, 0, 18) | radial(10, r=0, axis="z")
+
+iron_hoops = _hoop_bot | add(_hoop_mid) | add(_hoop_top) | add(_riv_bot) | add(_riv_mid) | add(_riv_top) | flat() | mat("wrought_iron", color=(0.16, 0.16, 0.18), metallic=0.82, roughness=0.48)

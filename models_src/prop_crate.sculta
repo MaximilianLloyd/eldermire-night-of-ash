@@ -1,0 +1,51 @@
+# Weathered Wooden Supply Crate — Diagonal Brace Planks & Corner Iron Brackets (~0.9m cube)
+
+# Recessed slatted wooden crate core with horizontal plank grooves
+_core = box(0.76, 0.76, 0.78) | move(0, 0, 0.45)
+_slat_z1 = box(0.81, 0.77, 0.18) | add(box(0.77, 0.81, 0.18)) | move(0, 0, 0.23)
+_slat_z2 = box(0.81, 0.77, 0.18) | add(box(0.77, 0.81, 0.18)) | move(0, 0, 0.45)
+_slat_z3 = box(0.81, 0.77, 0.18) | add(box(0.77, 0.81, 0.18)) | move(0, 0, 0.67)
+_top_slat1 = box(0.77, 0.18, 0.06) | move(0, -0.22, 0.83)
+_top_slat2 = box(0.77, 0.18, 0.06) | move(0, 0.0, 0.83)
+_top_slat3 = box(0.77, 0.18, 0.06) | move(0, 0.22, 0.83)
+crate_planks = _core | add(_slat_z1) | add(_slat_z2) | add(_slat_z3) | add(_top_slat1) | add(_top_slat2) | add(_top_slat3) | flat() | mat("weathered_pine", color=(0.24, 0.17, 0.11), metallic=0.05, roughness=0.92)
+
+# Heavy outer frame battens + diagonal cross-brace planks on all 4 sides & lid
+_post_fr = box(0.11, 0.11, 0.88) | move(0.385, -0.385, 0.45)
+_posts = _post_fr | add(_post_fr | mirror("x")) | add(_post_fr | mirror("y")) | add(_post_fr | mirror("x") | mirror("y"))
+
+_rail_fb_b = box(0.78, 0.105, 0.105) | move(0, -0.385, 0.06)
+_rail_lr_b = box(0.105, 0.78, 0.105) | move(0.385, 0, 0.06)
+_rails_b = _rail_fb_b | add(_rail_fb_b | mirror("y")) | add(_rail_lr_b) | add(_rail_lr_b | mirror("x"))
+_rails_t = _rails_b | move(0, 0, 0.78)
+
+_clip = box(0.82, 0.88, 0.82) | move(0, 0, 0.45)
+_clip_lr = box(0.88, 0.82, 0.82) | move(0, 0, 0.45)
+_clip_top = box(0.82, 0.82, 0.90) | move(0, 0, 0.45)
+
+_diag_f = box(0.96, 0.07, 0.11) | rot(0, 45, 0) | move(0, -0.405, 0.45) | intersect(_clip)
+_diag_b = box(0.96, 0.07, 0.11) | rot(0, -45, 0) | move(0, 0.405, 0.45) | intersect(_clip)
+_diag_r = box(0.07, 0.96, 0.11) | rot(45, 0, 0) | move(0.405, 0, 0.45) | intersect(_clip_lr)
+_diag_l = box(0.07, 0.96, 0.11) | rot(-45, 0, 0) | move(-0.405, 0, 0.45) | intersect(_clip_lr)
+_diag_top = box(0.96, 0.11, 0.06) | rot(0, 0, 45) | move(0, 0, 0.86) | intersect(_clip_top)
+
+crate_frame = _posts | add(_rails_b) | add(_rails_t) | add(_diag_f) | add(_diag_b) | add(_diag_r) | add(_diag_l) | add(_diag_top) | flat() | mat("ancient_oak", color=(0.18, 0.12, 0.08), metallic=0.06, roughness=0.90)
+
+# Forged L-shaped corner iron brackets wrapping all 8 corners + rivet studs
+_br_a = box(0.18, 0.036, 0.17) | move(0.365, -0.438, 0.085)
+_br_b = box(0.036, 0.18, 0.17) | move(0.438, -0.365, 0.085)
+_br_c = box(0.18, 0.18, 0.032) | move(0.365, -0.365, 0.016)
+_riv1 = box(0.026, 0.018, 0.026) | move(0.31, -0.458, 0.09)
+_riv2 = box(0.018, 0.026, 0.026) | move(0.458, -0.31, 0.09)
+_corner_b = _br_a | add(_br_b) | add(_br_c) | add(_riv1) | add(_riv2)
+_corners_b = _corner_b | add(_corner_b | mirror("x")) | add(_corner_b | mirror("y")) | add(_corner_b | mirror("x") | mirror("y"))
+
+_br_ta = box(0.18, 0.036, 0.17) | move(0.365, -0.438, 0.815)
+_br_tb = box(0.036, 0.18, 0.17) | move(0.438, -0.365, 0.815)
+_br_tc = box(0.18, 0.18, 0.032) | move(0.365, -0.365, 0.884)
+_riv3 = box(0.026, 0.018, 0.026) | move(0.31, -0.458, 0.81)
+_riv4 = box(0.018, 0.026, 0.026) | move(0.458, -0.31, 0.81)
+_corner_t = _br_ta | add(_br_tb) | add(_br_tc) | add(_riv3) | add(_riv4)
+_corners_t = _corner_t | add(_corner_t | mirror("x")) | add(_corner_t | mirror("y")) | add(_corner_t | mirror("x") | mirror("y"))
+
+iron_brackets = _corners_b | add(_corners_t) | flat() | mat("wrought_iron", color=(0.17, 0.17, 0.19), metallic=0.80, roughness=0.50)

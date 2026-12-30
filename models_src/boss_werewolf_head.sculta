@@ -1,0 +1,65 @@
+# Ferocious Dire-Werewolf Boss Head — Long Snout, Pointed Ears, Jagged Fangs & Crimson-Gold Eyes
+# Faces -Y in Sculta (converts to +Z forward in glTF / Three.js, matching boss_sovereign_helm!)
+
+# Tapered faceted wolf skull & long snarling upper snout (lofted along Z then rotated +90X to face -Y)
+_skull_loft = loft([
+  (-0.22, [(0.0, 0.16), (0.19, 0.08), (0.17, -0.10), (0.0, -0.16), (-0.17, -0.10), (-0.19, 0.08)]),
+  (-0.02, [(0.0, 0.21), (0.24, 0.10), (0.20, -0.08), (0.0, -0.13), (-0.20, -0.08), (-0.24, 0.10)]),
+  (0.16,  [(0.0, 0.19), (0.19, 0.09), (0.15, -0.04), (0.0, -0.06), (-0.15, -0.04), (-0.19, 0.09)]),
+  (0.35,  [(0.0, 0.11), (0.115, 0.06), (0.10, -0.02), (0.0, -0.03), (-0.10, -0.02), (-0.115, 0.06)]),
+  (0.53,  [(0.0, 0.075), (0.070, 0.04), (0.060, -0.01), (0.0, -0.015), (-0.060, -0.01), (-0.070, 0.04)])
+]) | rot(90, 0, 0) | move(0, 0, 0.28)
+
+# Open roaring lower jaw angled downward to expose jagged fangs (solidly hinged into skull)
+_jaw_loft = loft([
+  (-0.08, [(0.0, 0.08), (0.165, 0.06), (0.145, -0.075), (0.0, -0.10), (-0.145, -0.075), (-0.165, 0.06)]),
+  (0.16,  [(0.0, 0.03), (0.125, 0.02), (0.105, -0.065), (0.0, -0.085), (-0.105, -0.065), (-0.125, 0.02)]),
+  (0.42,  [(0.0, 0.01), (0.065, 0.005), (0.052, -0.045), (0.0, -0.058), (-0.052, -0.045), (-0.065, 0.005)])
+]) | rot(112, 0, 0) | move(0, -0.02, 0.21)
+
+# Fierce furrowed brow ridges overhanging the predatory eyes
+_brow_r = box(0.115, 0.14, 0.046) | rot(-16, 18, -22) | move(0.105, -0.215, 0.365)
+_brow_l = _brow_r | mirror("x")
+
+# Tall swept-back pointed dire-wolf ears with recessed inner facets
+_ear_r_outer = cone(0.082, 0.010, 0.30, segs=4) | rot(-20, 22, 14) | move(0.185, 0.05, 0.54)
+_ear_r_cut = cone(0.048, 0.006, 0.22, segs=4) | rot(-20, 22, 14) | move(0.175, 0.00, 0.52)
+_ear_r = _ear_r_outer | cut(_ear_r_cut)
+_ear_l = _ear_r | mirror("x")
+
+# Swept-back shaggy angular cheek-fur ruffs & back-of-neck dire mane spikes
+_cheek1_r = cone(0.072, 0.010, 0.26, segs=4) | rot(-58, 36, 0) | move(0.24, 0.10, 0.27)
+_cheek2_r = cone(0.068, 0.010, 0.24, segs=4) | rot(-64, 42, 0) | move(0.23, 0.09, 0.18)
+_ruff_r = _cheek1_r | add(_cheek2_r)
+_ruff_l = _ruff_r | mirror("x")
+_hackle1 = cone(0.085, 0.010, 0.26, segs=4) | rot(-48, 0, 0) | move(0, 0.21, 0.42)
+_hackle2 = cone(0.095, 0.012, 0.28, segs=4) | rot(-62, 0, 0) | move(0, 0.24, 0.27)
+_hackle3 = cone(0.080, 0.010, 0.24, segs=4) | rot(-72, 0, 0) | move(0, 0.22, 0.14)
+
+wolf_head = _skull_loft | add(_jaw_loft) | add(_brow_r) | add(_brow_l) | add(_ear_r) | add(_ear_l) | add(_ruff_r) | add(_ruff_l) | add(_hackle1) | add(_hackle2) | add(_hackle3) | flat() | mat("dire_pelt", color=(0.14, 0.13, 0.16), metallic=0.06, roughness=0.92)
+
+# Dark wolf nose tip & inner snarling maw cavity
+_nose = cone(0.056, 0.022, 0.075, segs=4) | rot(90, 0, 45) | move(0, -0.545, 0.305)
+_maw_core = box(0.14, 0.24, 0.12) | move(0, -0.20, 0.20)
+wolf_maw = _nose | add(_maw_core) | flat() | mat("maw_dark", color=(0.07, 0.03, 0.04), metallic=0.08, roughness=0.72)
+
+# Jagged ivory canines, incisors & serrated molar fangs along upper & lower jaws
+_ucanine_r = cone(0.022, 0.004, 0.115, segs=4) | rot(172, 0, 0) | move(0.056, -0.455, 0.225)
+_ucanine_l = _ucanine_r | mirror("x")
+_lcanine_r = cone(0.019, 0.004, 0.095, segs=4) | rot(-16, 0, 0) | move(0.048, -0.375, 0.105)
+_lcanine_l = _lcanine_r | mirror("x")
+
+_umolar1_r = cone(0.016, 0.004, 0.065, segs=4) | rot(176, 0, 0) | move(0.074, -0.365, 0.238)
+_umolar2_r = cone(0.016, 0.004, 0.062, segs=4) | rot(176, 0, 0) | move(0.090, -0.285, 0.246)
+_lmolar1_r = cone(0.014, 0.004, 0.055, segs=4) | rot(-12, 0, 0) | move(0.066, -0.295, 0.125)
+_lmolar2_r = cone(0.014, 0.004, 0.052, segs=4) | rot(-12, 0, 0) | move(0.082, -0.225, 0.150)
+_uincisor_r = cone(0.011, 0.003, 0.045, segs=4) | rot(170, 0, 0) | move(0.020, -0.495, 0.246)
+_lincisor_r = cone(0.010, 0.003, 0.040, segs=4) | rot(-18, 0, 0) | move(0.018, -0.405, 0.082)
+
+_teeth_r = _umolar1_r | add(_umolar2_r) | add(_lmolar1_r) | add(_lmolar2_r) | add(_uincisor_r) | add(_lincisor_r)
+wolf_fangs = _ucanine_r | add(_ucanine_l) | add(_lcanine_r) | add(_lcanine_l) | add(_teeth_r) | add(_teeth_r | mirror("x")) | flat() | mat("beast_ivory", color=(0.88, 0.84, 0.74), metallic=0.05, roughness=0.42)
+
+# Glowing predatory crimson-gold eyes recessed beneath the angry brow ridges
+_eye_r = box(0.072, 0.046, 0.032) | rot(-14, 22, -24) | move(0.116, -0.245, 0.330)
+_eye_l = _eye_r | mirror("x")
+crimson_eyes = _eye_r | add(_eye_l) | flat() | mat("werewolf_eyes", color=(1.0, 0.38, 0.08), emissive=(1.0, 0.28, 0.04), roughness=0.12)

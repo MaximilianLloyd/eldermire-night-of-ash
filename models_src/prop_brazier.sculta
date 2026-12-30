@@ -1,0 +1,38 @@
+# Gothic Iron Tripod Brazier — Forged Fire Bowl with Glowing Ember Mound
+# Grounded cleanly at z=0, height ~1.48m
+
+# Sweeping forged-iron tripod stand with claw feet, waist collar & flared cradle horns
+_leg_pts = [
+  (0.42, 0.0), (0.54, 0.0), (0.52, 0.09), (0.38, 0.28), (0.28, 0.58),
+  (0.36, 0.90), (0.54, 1.18), (0.62, 1.44), (0.52, 1.48), (0.45, 1.24),
+  (0.28, 0.94), (0.20, 0.58), (0.30, 0.24), (0.40, 0.08)
+]
+_leg = extrude2d(_leg_pts, -0.036, 0.036, plane="xz")
+_legs = _leg | radial(3, r=0, axis="z")
+_waist_ring = pipe(0.275, 0.21, 0.075, segs=9) | move(0, 0, 0.58)
+_lower_ring = pipe(0.355, 0.305, 0.048, segs=9) | move(0, 0, 0.24)
+tripod_stand = _legs | add(_waist_ring) | add(_lower_ring) | flat() | mat("forged_iron", color=(0.15, 0.14, 0.15), metallic=0.78, roughness=0.56)
+
+# Faceted hammered iron fire-bowl with riveted rim collar & crown prongs
+_bowl = revolve([
+  (0.0, 0.86), (0.24, 0.90), (0.45, 1.06), (0.53, 1.24),
+  (0.49, 1.29), (0.43, 1.24), (0.35, 1.06), (0.18, 0.98), (0.0, 0.96)
+], segs=8)
+_rim_band = pipe(0.555, 0.495, 0.062, segs=8) | move(0, 0, 1.23)
+_prong = extrude2d([(0.47, 1.24), (0.56, 1.26), (0.59, 1.42), (0.52, 1.40)], -0.022, 0.022, plane="xz") | rot(0, 0, 30)
+_prongs = _prong | radial(6, r=0, axis="z")
+fire_bowl = _bowl | add(_rim_band) | add(_prongs) | flat() | mat("soot_iron", color=(0.19, 0.17, 0.17), metallic=0.74, roughness=0.60)
+
+# Glowing molten cinder bed mounded cleanly inside the bowl
+_ember_core = revolve([
+  (0.0, 1.01), (0.31, 1.05), (0.43, 1.21), (0.33, 1.31), (0.16, 1.37), (0.0, 1.39)
+], segs=7)
+ember_mound = _ember_core | flat() | mat("molten_embers", color=(1.0, 0.36, 0.08), emissive=(1.0, 0.30, 0.05), roughness=0.45)
+
+# Angular dark charred coal chunks resting atop the glowing ember mound
+_c1 = box(0.16, 0.12, 0.11) | rot(18, 24, 15) | move(0.15, 0.09, 1.29)
+_c2 = box(0.15, 0.14, 0.10) | rot(-22, 14, 40) | move(-0.17, 0.08, 1.27)
+_c3 = box(0.14, 0.11, 0.12) | rot(12, -26, -20) | move(0.02, -0.19, 1.28)
+_c4 = box(0.13, 0.13, 0.09) | rot(-16, -18, 30) | move(-0.08, 0.20, 1.26)
+_c5 = box(0.12, 0.10, 0.10) | rot(28, 12, -35) | move(0.05, -0.02, 1.37)
+charred_coals = _c1 | add(_c2) | add(_c3) | add(_c4) | add(_c5) | flat() | mat("charred_coal", color=(0.10, 0.09, 0.09), metallic=0.10, roughness=0.94)

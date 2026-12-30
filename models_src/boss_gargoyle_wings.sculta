@@ -1,0 +1,41 @@
+# Gothic Stone Gargoyle Wings — Dramatic Angular Cathedral Bat-Wings Pair
+# Mounted at spine origin (0,0,0), boss faces Sculta -Y (glTF +Z); wings sweep out along +/-X and back into +Y
+
+# Central chiseled spinal mount saddle connecting both wings cleanly
+_spine_saddle = box(0.42, 0.22, 0.56) | bevel("all", 0.04, segs=1) | move(0, 0.04, 0.02)
+_spine_ridge1 = cone(0.075, 0.015, 0.22, segs=4) | rot(-62, 0, 0) | move(0, 0.18, 0.18)
+_spine_ridge2 = cone(0.068, 0.015, 0.18, segs=4) | rot(-68, 0, 0) | move(0, 0.17, -0.04)
+
+# Right (+X) angular stone bat-wing skeletal bone armature in XZ plane, then swept backward +18 deg toward +Y
+_arm_pts = [
+  (0.14, 0.04), (0.58, 0.42), (1.06, 1.06), (1.16, 1.02),
+  (0.66, 0.34), (0.20, -0.06)
+]
+_arm_bone = extrude2d(_arm_pts, -0.055, 0.055, plane="xz")
+_wrist_knob = sphere(0.082, segs=6, rings=4) | move(1.08, 0, 1.04)
+_thumb_claw = extrude2d([(1.02, 1.04), (1.14, 1.08), (1.12, 1.38), (1.02, 1.24)], -0.036, 0.036, plane="xz")
+
+# 4 radiating angular stone phalange spars fanning from wrist (1.08, 1.02) to wing tips
+_spar1 = extrude2d([(1.06, 1.06), (1.72, 1.30), (1.70, 1.23), (1.08, 0.98)], -0.034, 0.034, plane="xz")
+_spar2 = extrude2d([(1.08, 1.02), (1.58, 0.44), (1.52, 0.39), (1.03, 0.97)], -0.030, 0.030, plane="xz")
+_spar3 = extrude2d([(1.06, 0.98), (1.22, -0.26), (1.16, -0.28), (1.00, 0.95)], -0.028, 0.028, plane="xz")
+_spar4 = extrude2d([(1.02, 0.96), (0.74, -0.60), (0.68, -0.58), (0.97, 0.93)], -0.026, 0.026, plane="xz")
+
+_wing_bone_r = (_arm_bone | add(_wrist_knob) | add(_thumb_claw) | add(_spar1) | add(_spar2) | add(_spar3) | add(_spar4)) | rot(0, 0, 18)
+wing_bones = _spine_saddle | add(_spine_ridge1) | add(_spine_ridge2) | add(_wing_bone_r) | add(_wing_bone_r | mirror("x")) | flat() | mat("gargoyle_limestone", color=(0.30, 0.31, 0.33), metallic=0.08, roughness=0.90)
+
+# Scalloped angular gothic cathedral-slate bat-wing membranes stretched taut between stone spars
+_mem_pts = [
+  (0.18, -0.02), (0.60, 0.38), (1.08, 1.02), (1.70, 1.26),
+  (1.52, 0.88), (1.56, 0.42),
+  (1.30, 0.16), (1.19, -0.26),
+  (0.94, -0.24), (0.71, -0.58),
+  (0.46, -0.22), (0.18, -0.34)
+]
+_mem_r = extrude2d(_mem_pts, -0.018, 0.018, plane="xz") | rot(0, 0, 18)
+wing_membranes = _mem_r | add(_mem_r | mirror("x")) | flat() | mat("cathedral_slate", color=(0.18, 0.19, 0.22), metallic=0.10, roughness=0.92)
+
+# Chiseled angular gothic mossy shoulder crest plates & jagged thumb-claw spikes (low-poly PS1)
+_shoulder_crest_r = extrude2d([(0.16, 0.10), (0.42, 0.38), (0.58, 0.48), (0.52, 0.32), (0.28, 0.04)], -0.072, 0.072, plane="xz") | rot(0, 0, 18)
+_claw_tip_r = cone(0.036, 0.006, 0.16, segs=4) | rot(0, -14, 18) | move(1.06, 0.34, 1.38)
+wing_accents = _shoulder_crest_r | add(_shoulder_crest_r | mirror("x")) | add(_claw_tip_r) | add(_claw_tip_r | mirror("x")) | flat() | mat("weathered_moss", color=(0.20, 0.26, 0.20), metallic=0.05, roughness=0.94)

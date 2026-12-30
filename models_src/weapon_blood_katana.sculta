@@ -1,0 +1,36 @@
+# Blood-Veined Dark Odachi / Katana — Grip at Origin, Blade up +Z (glTF +Y)
+
+# Long two-handed silk-wrapped tsuka grip centered at origin (0,0,0)
+_tsuka = cyl(0.023, 0.54, segs=6) | move(0, 0, -0.03)
+_wrap1 = pipe(0.029, 0.018, 0.026, segs=6) | move(0, 0, -0.22)
+_wrap2 = pipe(0.029, 0.018, 0.026, segs=6) | move(0, 0, -0.11)
+_wrap3 = pipe(0.029, 0.018, 0.026, segs=6) | move(0, 0, 0.00)
+_wrap4 = pipe(0.029, 0.018, 0.026, segs=6) | move(0, 0, 0.11)
+hilt = _tsuka | add(_wrap1) | add(_wrap2) | add(_wrap3) | add(_wrap4) | flat() | mat("blood_silk", color=(0.24, 0.07, 0.09), metallic=0.18, roughness=0.76)
+
+# Blackened iron tsuba guard, blade collar (habaki) & demon-horned pommel cap
+_tsuba_disc = cyl(0.074, 0.022, segs=8) | move(0, 0, 0.24)
+_tsuba_wings = extrude2d([
+  (-0.11, 0.225), (0.12, 0.235), (0.145, 0.265), (0.06, 0.258), (-0.06, 0.255), (-0.135, 0.258)
+], -0.018, 0.018, plane="xz")
+_habaki = box(0.052, 0.034, 0.062) | move(0.012, 0, 0.278)
+_kashira = cone(0.032, 0.022, 0.055, segs=6) | move(0, 0, -0.315)
+_pommel_tip = cone(0.026, 0.006, 0.055, segs=6) | rot(180, 0, 0) | move(0, 0, -0.365)
+fittings = _tsuba_disc | add(_tsuba_wings) | add(_habaki) | add(_kashira) | add(_pommel_tip) | flat() | mat("blackened_iron", color=(0.15, 0.14, 0.17), metallic=0.84, roughness=0.40)
+
+# Sweeping curved dark obsidian odachi blade rising along +Z
+_blade_pts = [
+  (-0.010, 0.28), (0.044, 0.28), (0.058, 0.78), (0.096, 1.30), (0.162, 1.80),
+  (0.242, 2.22), (0.184, 2.08), (0.116, 1.78), (0.054, 1.30), (0.014, 0.78)
+]
+blade = extrude2d(_blade_pts, -0.012, 0.012, plane="xz") | flat() | mat("obsidian_katana", color=(0.10, 0.09, 0.12), metallic=0.90, roughness=0.26)
+
+# Jagged glowing crimson blood-vein hamon running up the curved steel (strictly non-self-intersecting)
+_vein_pts = [
+  (0.014, 0.34), (0.036, 0.34), (0.048, 0.64), (0.056, 0.74), (0.048, 0.82),
+  (0.072, 1.14), (0.090, 1.26), (0.080, 1.36), (0.122, 1.66), (0.148, 1.78),
+  (0.142, 1.86), (0.204, 2.12),
+  (0.180, 2.04), (0.120, 1.78), (0.098, 1.66), (0.060, 1.34), (0.050, 1.16),
+  (0.028, 0.80), (0.022, 0.64)
+]
+blood_veins = extrude2d(_vein_pts, -0.015, 0.015, plane="xz") | flat() | mat("crimson_vein", color=(0.98, 0.12, 0.16), emissive=(0.95, 0.08, 0.12), roughness=0.16)

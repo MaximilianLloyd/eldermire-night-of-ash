@@ -1,0 +1,29 @@
+# Gothic Funeral Amphora / Urn — Twin Handles & Glowing Spectral Cyan Seal Band (~1.05m tall)
+
+# Tall octagonal faceted dark-stone amphora body
+_urn_core = revolve([
+  (0.185, 0.0), (0.185, 0.048), (0.135, 0.09), (0.088, 0.17),
+  (0.115, 0.26), (0.200, 0.42), (0.228, 0.56), (0.185, 0.72),
+  (0.105, 0.80), (0.100, 0.88), (0.148, 0.925), (0.135, 0.945), (0.0, 0.945)
+], segs=8)
+urn_body = _urn_core | flat() | mat("funeral_basalt", color=(0.16, 0.17, 0.20), metallic=0.16, roughness=0.78)
+
+# Twin angular gothic handles, collared neck trim & pointed finial lid
+_handle_r = extrude2d([
+  (0.17, 0.54), (0.275, 0.58), (0.315, 0.74), (0.275, 0.86), (0.10, 0.88),
+  (0.10, 0.83), (0.235, 0.81), (0.260, 0.73), (0.225, 0.62), (0.16, 0.60)
+], -0.026, 0.026, plane="xz")
+_handles = _handle_r | add(_handle_r | mirror("x"))
+
+_lid_cap = revolve([
+  (0.140, 0.935), (0.125, 0.965), (0.068, 0.995), (0.032, 1.02), (0.0, 1.055)
+], segs=8)
+_neck_ring = pipe(0.122, 0.090, 0.042, segs=8) | move(0, 0, 0.815)
+_foot_ring = pipe(0.195, 0.150, 0.045, segs=8) | move(0, 0, 0.025)
+urn_fittings = _handles | add(_lid_cap) | add(_neck_ring) | add(_foot_ring) | flat() | mat("aged_bronze", color=(0.34, 0.30, 0.24), metallic=0.80, roughness=0.44)
+
+# Glowing spectral cyan seal band & front/back rune sigil medallions
+_seal_band = pipe(0.240, 0.205, 0.068, segs=8) | move(0, 0, 0.555)
+_sigil_f = extrude2d([(0.0, 0.44), (0.055, 0.555), (0.0, 0.67), (-0.055, 0.555)], -0.252, -0.205, plane="xz")
+_sigil_b = _sigil_f | mirror("y")
+spectral_seal = _seal_band | add(_sigil_f) | add(_sigil_b) | flat() | mat("spectral_cyan_seal", color=(0.32, 0.96, 0.96), emissive=(0.28, 0.94, 0.94), roughness=0.16)

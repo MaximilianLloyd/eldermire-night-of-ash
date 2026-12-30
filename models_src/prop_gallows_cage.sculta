@@ -1,0 +1,38 @@
+# Hanging Wrought-Iron Gibbet Prison Cage — Chain Ring at Top (~1.6m tall)
+
+# Bottom iron floor ring & criss-cross floor grate
+_floor_ring = pipe(0.28, 0.225, 0.044, segs=8) | move(0, 0, 0.022)
+_grate1 = box(0.52, 0.036, 0.028) | move(0, 0, 0.022)
+_grate2 = _grate1 | rot(0, 0, 90)
+_grate3 = box(0.48, 0.028, 0.026) | rot(0, 0, 45) | move(0, 0, 0.022)
+_grate4 = _grate3 | rot(0, 0, 90)
+
+# 8 slightly flared vertical prison bars (widening toward top shoulder band)
+_vbar = box(0.026, 0.026, 1.08) | rot(0, 3.0, 0) | move(0.285, 0, 0.56)
+_vbars = _vbar | radial(8, r=0, axis="z")
+
+# 8 converging arched gothic dome ribs meeting cleanly at forged crown hub
+_dome_rib = box(0.026, 0.026, 0.44) | rot(0, -44, 0) | move(0.180, 0, 1.21)
+_dome_ribs = _dome_rib | radial(8, r=0, axis="z")
+_crown_hub = cyl(0.072, 0.09, segs=8) | move(0, 0, 1.35)
+
+# Top hanging shackle & heavy wrought-iron chain ring (reaching ~1.60m)
+_shackle = box(0.042, 0.042, 0.09) | move(0, 0, 1.42)
+_chain_ring = torus(0.078, 0.018, segs=10, rings=6) | rot(90, 0, 0) | move(0, 0, 1.505)
+
+cage_iron = _floor_ring | add(_grate1) | add(_grate2) | add(_grate3) | add(_grate4) | add(_vbars) | add(_dome_ribs) | add(_crown_hub) | add(_shackle) | add(_chain_ring) | flat() | mat("wrought_iron", color=(0.14, 0.14, 0.16), metallic=0.82, roughness=0.52)
+
+# 4 riveted horizontal containment hoops + front door hasp & padlock block
+_band1 = pipe(0.286, 0.246, 0.048, segs=8) | move(0, 0, 0.055)
+_band2 = pipe(0.304, 0.264, 0.048, segs=8) | move(0, 0, 0.395)
+_band3 = pipe(0.322, 0.282, 0.048, segs=8) | move(0, 0, 0.740)
+_band4 = pipe(0.340, 0.296, 0.054, segs=8) | move(0, 0, 1.085)
+
+_riv2 = box(0.020, 0.020, 0.020) | move(0.302, 0, 0.395) | radial(8, r=0, axis="z")
+_riv3 = box(0.020, 0.020, 0.020) | move(0.320, 0, 0.740) | radial(8, r=0, axis="z")
+_riv4 = box(0.022, 0.022, 0.022) | move(0.338, 0, 1.085) | radial(8, r=0, axis="z")
+
+_hasp = box(0.095, 0.055, 0.14) | move(0, -0.325, 0.56)
+_lock_shackle = torus(0.028, 0.008, segs=8, rings=5) | rot(90, 0, 0) | move(0, -0.34, 0.64)
+
+rusted_bands = _band1 | add(_band2) | add(_band3) | add(_band4) | add(_riv2) | add(_riv3) | add(_riv4) | add(_hasp) | add(_lock_shackle) | flat() | mat("rusted_iron", color=(0.27, 0.17, 0.13), metallic=0.68, roughness=0.68)

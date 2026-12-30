@@ -278,6 +278,12 @@ export interface SaveDataV1 {
     playTimeSec: number;
   };
   settings: GameSettings;
+  claimedNpcGifts?: string[];
+  ownedBoons?: Record<string, number>;
+  pendingBoonDrafts?: number;
+  defeatedHorrors?: string[];
+  bestiaryKills?: Record<string, number>;
+  encounteredBestiary?: string[];
 }
 
 export interface WorldCollider {

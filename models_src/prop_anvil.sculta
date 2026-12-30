@@ -1,0 +1,40 @@
+# Blacksmith's Horned Iron Anvil on Charred Oak Stump with Glowing Ember Tongs (~1.0m tall)
+
+# Thick charred oak chopping/anvil stump with gnarled root buttresses
+_trunk = revolve([
+  (0.35, 0.0), (0.31, 0.10), (0.282, 0.24), (0.278, 0.44), (0.288, 0.56), (0.0, 0.56)
+], segs=8)
+_root = extrude2d([(0.24, 0.0), (0.41, 0.0), (0.38, 0.06), (0.26, 0.19), (0.22, 0.16)], -0.055, 0.055, plane="xz")
+_roots = _root | radial(4, r=0, axis="z") | rot(0, 0, 22)
+oak_stump = _trunk | add(_roots) | flat() | mat("charred_oak", color=(0.17, 0.12, 0.09), metallic=0.06, roughness=0.92)
+
+# Heavy horned blacksmith's iron anvil + stump binding hoop + hold-down spikes
+_anvil_profile = [
+  (-0.24, 0.55), (0.24, 0.55), (0.22, 0.63), (0.14, 0.67),
+  (0.14, 0.78), (0.22, 0.84), (0.22, 0.94), (0.18, 0.99),
+  (-0.32, 0.99), (-0.32, 0.90), (-0.18, 0.81), (-0.14, 0.77),
+  (-0.14, 0.67), (-0.22, 0.63)
+]
+_anvil_body = extrude2d(_anvil_profile, -0.125, 0.125, plane="xz")
+_hardy_hole = box(0.052, 0.052, 0.07) | move(-0.23, 0, 0.99)
+_anvil_cut = _anvil_body | cut(_hardy_hole)
+
+# Tapered conical/faceted anvil horn (bick) projecting along +X
+_horn = cone(0.088, 0.014, 0.36, segs=6) | rot(0, 90, 0) | move(0.36, 0, 0.905)
+_stump_band = pipe(0.295, 0.265, 0.062, segs=8) | move(0, 0, 0.45)
+_spike_l = box(0.045, 0.045, 0.05) | move(-0.21, -0.14, 0.57)
+_spike_r = _spike_l | mirror("x")
+iron_anvil = _anvil_cut | add(_horn) | add(_stump_band) | add(_spike_l) | add(_spike_r) | flat() | mat("forged_iron", color=(0.20, 0.21, 0.24), metallic=0.84, roughness=0.44)
+
+# Forged blacksmith tongs leaning against front-left of the oak stump
+_rein_a = box(0.022, 0.022, 0.52) | rot(0, 8, 0) | move(-0.04, 0, 0.26)
+_rein_b = box(0.022, 0.022, 0.52) | rot(0, -8, 0) | move(0.04, 0, 0.26)
+_pivot = cyl(0.032, 0.038, segs=6) | rot(90, 0, 0) | move(0, 0, 0.49)
+_tongs_local = _rein_a | add(_rein_b) | add(_pivot)
+tongs_iron = _tongs_local | rot(-16, 0, 24) | move(-0.18, -0.35, 0.01) | flat() | mat("tongs_steel", color=(0.15, 0.14, 0.16), metallic=0.82, roughness=0.52)
+
+# Glowing red-hot ember jaws & hot forged steel billet clamped inside the tongs
+_jaw_a = box(0.024, 0.026, 0.16) | rot(0, -14, 0) | move(-0.022, 0, 0.57)
+_jaw_b = box(0.024, 0.026, 0.16) | rot(0, 14, 0) | move(0.022, 0, 0.57)
+_hot_billet = box(0.042, 0.042, 0.13) | move(0, 0, 0.63)
+ember_tongs_glow = (_jaw_a | add(_jaw_b) | add(_hot_billet)) | rot(-16, 0, 24) | move(-0.18, -0.35, 0.01) | flat() | mat("molten_ember", color=(1.0, 0.38, 0.08), emissive=(1.0, 0.32, 0.05), roughness=0.20)

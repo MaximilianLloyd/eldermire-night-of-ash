@@ -1,0 +1,41 @@
+# Crypt Warhammer — Heavy Gothic Cathedral Warhammer with Spiked Back-Beak
+# Grip at origin (0,0,0), haft along +Z (glTF +Y), striking crown (+X) & back-beak (-X) in Sculta XZ (glTF XY)
+
+# Iron-shod cathedral oak shaft & pommel finial
+_shaft = cyl(0.030, 1.88, segs=6) | move(0, 0, 0.66)
+_grip_b1 = cyl(0.038, 0.036, segs=6) | move(0, 0, -0.14)
+_grip_b2 = cyl(0.038, 0.036, segs=6) | move(0, 0, 0.16)
+_pommel = cone(0.048, 0.012, 0.15, segs=6) | rot(180, 0, 0) | move(0, 0, -0.34)
+haft = _shaft | add(_grip_b1) | add(_grip_b2) | add(_pommel) | flat() | mat("crypt_oak", color=(0.18, 0.15, 0.13), metallic=0.22, roughness=0.82)
+
+# Heavy gothic cathedral hammer head with crowned striking face (+X), spiked back-beak (-X) & top spire (+Z)
+_langet_x = box(0.092, 0.042, 0.42) | move(0, 0, 1.32)
+_langet_y = box(0.042, 0.092, 0.42) | move(0, 0, 1.32)
+_core_pts = [
+  (-0.14, 1.44), (0.14, 1.44), (0.16, 1.66), (0.09, 1.78),
+  (0.0, 1.84), (-0.09, 1.78), (-0.16, 1.66)
+]
+_core = extrude2d(_core_pts, -0.11, 0.11, plane="xz")
+_neck = box(0.16, 0.16, 0.22) | move(0.20, 0, 1.58)
+_face_plate = box(0.10, 0.24, 0.28) | bevel("all", 0.025, segs=1) | move(0.31, 0, 1.58)
+_tooth_base = cone(0.034, 0.008, 0.075, segs=4) | rot(0, 90, 0)
+_t1 = _tooth_base | move(0.38, 0.065, 1.645)
+_t2 = _tooth_base | move(0.38, -0.065, 1.645)
+_t3 = _tooth_base | move(0.38, 0.065, 1.515)
+_t4 = _tooth_base | move(0.38, -0.065, 1.515)
+_beak_pts = [
+  (-0.13, 1.68), (-0.30, 1.66), (-0.46, 1.58), (-0.58, 1.46),
+  (-0.44, 1.49), (-0.28, 1.50), (-0.13, 1.48)
+]
+_beak = extrude2d(_beak_pts, -0.032, 0.032, plane="xz")
+_top_spire = cone(0.056, 0.008, 0.34, segs=4) | move(0, 0, 1.98)
+hammer_head = _langet_x | add(_langet_y) | add(_core) | add(_neck) | add(_face_plate) | add(_t1) | add(_t2) | add(_t3) | add(_t4) | add(_beak) | add(_top_spire) | flat() | mat("cathedral_iron", color=(0.24, 0.23, 0.26), metallic=0.82, roughness=0.44)
+
+# Tarnished reliquary bronze buttress trim
+_buttress = box(0.24, 0.24, 0.048) | move(0, 0, 1.46)
+_arch_rib = extrude2d([(-0.08, 1.49), (0.08, 1.49), (0.08, 1.68), (0.0, 1.76), (-0.08, 1.68)], -0.124, 0.124, plane="xz")
+cathedral_trim = _buttress | add(_arch_rib) | flat() | mat("reliquary_bronze", color=(0.44, 0.34, 0.20), metallic=0.84, roughness=0.38)
+
+# Faint ghostly crypt-lancet rune window inlaid on hammer sides
+_rune = extrude2d([(-0.036, 1.52), (0.036, 1.52), (0.036, 1.66), (0.0, 1.72), (-0.036, 1.66)], -0.132, 0.132, plane="xz")
+crypt_rune = _rune | flat() | mat("crypt_sigil", color=(0.38, 0.88, 0.96), emissive=(0.32, 0.82, 0.94), roughness=0.18)

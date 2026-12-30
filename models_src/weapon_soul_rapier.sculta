@@ -1,0 +1,35 @@
+# Soul Rapier — Ornate Swept-Hilt Cursed Dueling Rapier
+# Grip at origin (0,0,0), blade along +Z (glTF +Y), swept knuckle-bow arches forward along +X (glTF XY plane)
+
+# Fluted dark-leather dueling grip & faceted gothic pommel
+_grip = cyl(0.020, 0.26, segs=6) | move(0, 0, 0.0)
+_pommel_u = cone(0.038, 0.022, 0.055, segs=6) | move(0, 0, -0.15)
+_pommel_d = cone(0.038, 0.008, 0.065, segs=6) | rot(180, 0, 0) | move(0, 0, -0.205)
+hilt = _grip | add(_pommel_u) | add(_pommel_d) | flat() | mat("midnight_leather", color=(0.14, 0.13, 0.18), metallic=0.30, roughness=0.72)
+
+# Ornate swept-hilt basket guard: S-quillons + sweeping +X knuckle-bow + side cup rings
+_collar = cyl(0.036, 0.045, segs=6) | move(0, 0, 0.14)
+_quillon_pts = [
+  (-0.18, 0.08), (-0.15, 0.12), (-0.06, 0.14), (0.06, 0.14),
+  (0.16, 0.18), (0.20, 0.24), (0.16, 0.25), (0.12, 0.20),
+  (0.04, 0.17), (-0.04, 0.17), (-0.14, 0.15), (-0.20, 0.10)
+]
+_quillons = extrude2d(_quillon_pts, -0.015, 0.015, plane="xz")
+_bow_path = bezier([(0.02, 0, -0.15), (0.13, 0, -0.11), (0.16, 0, 0.02), (0.12, 0, 0.15)], segs=7)
+_knuckle_bow = tube(_bow_path, 0.011, segs=6)
+_side_ring_l = torus(0.072, 0.010, segs=8, rings=4) | rot(0, 72, 0) | move(0.055, 0.048, 0.19)
+_side_ring_r = _side_ring_l | mirror("y")
+_swept_bar_l = tube(bezier([(0.12, 0.01, 0.06), (0.09, 0.075, 0.14), (0.03, 0.04, 0.24)], segs=5), 0.009, segs=6)
+_swept_bar_r = _swept_bar_l | mirror("y")
+swept_guard = _collar | add(_quillons) | add(_knuckle_bow) | add(_side_ring_l) | add(_side_ring_r) | add(_swept_bar_l) | add(_swept_bar_r) | flat() | mat("cursed_silver", color=(0.56, 0.58, 0.66), metallic=0.88, roughness=0.30)
+
+# Slender needle-tapered diamond-section dueling blade
+_ricasso = extrude2d([(-0.026, 0.15), (0.026, 0.15), (0.042, 0.28), (0.024, 0.34), (-0.024, 0.34), (-0.042, 0.28)], -0.013, 0.013, plane="xz")
+_blade_x = extrude2d([(0.0, 0.30), (0.028, 0.34), (0.020, 0.92), (0.010, 1.36), (0.0, 1.62), (-0.010, 1.36), (-0.020, 0.92), (-0.028, 0.34)], -0.009, 0.009, plane="xz")
+_blade_rib = extrude2d([(0.0, 0.30), (0.015, 0.34), (0.011, 0.92), (0.006, 1.36), (0.0, 1.60), (-0.006, 1.36), (-0.011, 0.92), (-0.015, 0.34)], -0.015, 0.015, plane="yz")
+blade = _ricasso | add(_blade_x) | add(_blade_rib) | flat() | mat("duelist_steel", color=(0.44, 0.48, 0.58), metallic=0.88, roughness=0.26)
+
+# Ethereal soul-light gem in guard & glowing fuller streak along the lower blade
+_gem = sphere(0.022, segs=6, rings=4) | move(0.0, 0.0, 0.155) | scale(1.2, 1.4, 1.0)
+_fuller = extrude2d([(0.0, 0.34), (0.008, 0.38), (0.006, 1.02), (0.0, 1.12), (-0.006, 1.02), (-0.008, 0.38)], -0.017, 0.017, plane="xz")
+soul_core = _gem | add(_fuller) | flat() | mat("soul_ether", color=(0.46, 0.72, 1.0), emissive=(0.42, 0.68, 1.0), roughness=0.16)

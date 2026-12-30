@@ -1,0 +1,35 @@
+# Cinder Twinblade — Double-Ended Gothic Pole-Blade with Forged Guards
+# Grip centered at origin (0,0,0) along Z (glTF Y); opposing curved blades sweep +X/-X in Sculta XZ (glTF XY)
+
+# Central ironwood-and-leather wrapped pole shaft
+_shaft = cyl(0.026, 1.06, segs=6)
+_wrap1 = cyl(0.032, 0.05, segs=6) | move(0, 0, -0.16)
+_wrap2 = cyl(0.032, 0.05, segs=6) | move(0, 0, 0.0)
+_wrap3 = cyl(0.032, 0.05, segs=6) | move(0, 0, 0.16)
+pole_grip = _shaft | add(_wrap1) | add(_wrap2) | add(_wrap3) | flat() | mat("charred_wrap", color=(0.19, 0.14, 0.12), metallic=0.25, roughness=0.82)
+
+# Twin forged cinder crossguards & collars at upper (+Z) and lower (-Z) ends
+_collar_u = cone(0.034, 0.052, 0.14, segs=6) | move(0, 0, 0.48)
+_guard_u = extrude2d([(-0.18, 0.47), (-0.06, 0.52), (0.04, 0.52), (0.24, 0.58), (0.30, 0.67), (0.16, 0.61), (0.0, 0.58), (-0.14, 0.55), (-0.22, 0.50)], -0.036, 0.036, plane="xz")
+_guard_top = _collar_u | add(_guard_u)
+_guard_bot = _guard_top | rot(0, 180, 0)
+forged_guards = _guard_top | add(_guard_bot) | flat() | mat("cinder_bronze", color=(0.34, 0.24, 0.18), metallic=0.82, roughness=0.44)
+
+# Double-ended sweeping gothic serrated pole-blades (+Z cutting +X, -Z cutting -X)
+_blade_pts = [
+  (-0.025, 0.52), (0.055, 0.56), (0.115, 0.78), (0.092, 0.84),
+  (0.128, 1.06), (0.095, 1.28), (0.035, 1.48), (-0.038, 1.32),
+  (-0.048, 1.04), (-0.044, 0.74)
+]
+_blade_u = extrude2d(_blade_pts, -0.016, 0.016, plane="xz")
+_blade_d = _blade_u | rot(0, 180, 0)
+twin_blades = _blade_u | add(_blade_d) | flat() | mat("obsidian_steel", color=(0.18, 0.17, 0.20), metallic=0.86, roughness=0.34)
+
+# Molten cinder veins burning along both twin blades
+_vein_pts = [
+  (0.012, 0.58), (0.058, 0.78), (0.070, 1.04), (0.048, 1.26),
+  (0.018, 1.38), (-0.008, 1.24), (0.014, 1.02), (0.008, 0.76), (-0.006, 0.60)
+]
+_vein_u = extrude2d(_vein_pts, -0.020, 0.020, plane="xz")
+_vein_d = _vein_u | rot(0, 180, 0)
+cinder_veins = _vein_u | add(_vein_d) | flat() | mat("molten_cinder", color=(1.0, 0.38, 0.08), emissive=(1.0, 0.34, 0.06), roughness=0.18)

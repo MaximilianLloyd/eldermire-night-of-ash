@@ -1,0 +1,37 @@
+# Sunbane Flail — Spiked Gothic Iron Morningstar Flail
+# Grip at origin (0,0,0), shaft along +Z (glTF +Y), chain & spiked head project along +X (glTF XY plane)
+
+# Leather-wrapped grip, flanged pommel & tapered octagonal haft
+_grip = cyl(0.026, 0.34, segs=6) | move(0, 0, 0.02)
+_grip_ring1 = cyl(0.034, 0.032, segs=6) | move(0, 0, -0.12)
+_grip_ring2 = cyl(0.034, 0.032, segs=6) | move(0, 0, 0.17)
+_shaft = cone(0.028, 0.036, 0.78, segs=6) | move(0, 0, 0.56)
+haft = _grip | add(_grip_ring1) | add(_grip_ring2) | add(_shaft) | flat() | mat("charred_leather", color=(0.20, 0.14, 0.12), metallic=0.22, roughness=0.80)
+
+# Gothic flanged pommel, spiked crown collar & curved iron chain links toward +X
+_pommel_core = sphere(0.052, segs=6, rings=4) | move(0, 0, -0.19)
+_pommel_spike = cone(0.028, 0.005, 0.11, segs=4) | rot(180, 0, 0) | move(0, 0, -0.28)
+_collar = cone(0.044, 0.068, 0.16, segs=6) | move(0, 0, 0.99)
+_cap = cone(0.068, 0.026, 0.08, segs=6) | move(0, 0, 1.11)
+_eye_ring = torus(0.044, 0.014, segs=6, rings=4) | rot(90, 0, 0) | move(0.02, 0, 1.17)
+_link1 = torus(0.050, 0.014, segs=6, rings=4) | rot(12, 18, 0) | move(0.10, 0, 1.21)
+_link2 = torus(0.050, 0.014, segs=6, rings=4) | rot(90, 26, 0) | move(0.19, 0, 1.21)
+_link3 = torus(0.050, 0.014, segs=6, rings=4) | rot(-10, 48, 0) | move(0.28, 0, 1.16)
+_link4 = torus(0.050, 0.014, segs=6, rings=4) | rot(90, 68, 0) | move(0.35, 0, 1.07)
+_link5 = torus(0.048, 0.014, segs=6, rings=4) | rot(0, 82, 0) | move(0.40, 0, 0.97)
+chain_fittings = _pommel_core | add(_pommel_spike) | add(_collar) | add(_cap) | add(_eye_ring) | add(_link1) | add(_link2) | add(_link3) | add(_link4) | add(_link5) | flat() | mat("wrought_iron", color=(0.20, 0.18, 0.19), metallic=0.80, roughness=0.48)
+
+# Heavy spiked morningstar iron orb hanging at (+0.43, 0, 0.78)
+_orb = sphere(0.135, segs=6, rings=4)
+_band_h = pipe(0.148, 0.105, 0.048, segs=6)
+_top_lug = cyl(0.036, 0.09, segs=6) | move(0, 0, 0.14)
+_sp_eq = cone(0.032, 0.005, 0.135, segs=4) | rot(0, 90, 0) | move(0.175, 0, 0) | radial(6, r=0, axis="z")
+_sp_up = cone(0.028, 0.005, 0.115, segs=4) | rot(0, 44, 0) | move(0.115, 0, 0.125) | radial(4, r=0, axis="z")
+_sp_dn = cone(0.028, 0.005, 0.115, segs=4) | rot(0, 136, 0) | move(0.115, 0, -0.125) | radial(4, r=0, axis="z")
+_sp_bot = cone(0.036, 0.005, 0.155, segs=4) | rot(180, 0, 0) | move(0, 0, -0.185)
+flail_head = (_orb | add(_band_h) | add(_top_lug) | add(_sp_eq) | add(_sp_up) | add(_sp_dn) | add(_sp_bot)) | move(0.43, 0, 0.78) | flat() | mat("dark_steel", color=(0.27, 0.24, 0.24), metallic=0.84, roughness=0.40)
+
+# Glowing Sunbane solar-ember core studs recessed around the morningstar equator
+_ember_ring = pipe(0.142, 0.118, 0.022, segs=6) | rot(0, 0, 30)
+_ember_stud = sphere(0.022, segs=5, rings=3) | move(0.130, 0, 0.05) | radial(6, r=0, axis="z")
+sunbane_ember = (_ember_ring | add(_ember_stud)) | move(0.43, 0, 0.78) | flat() | mat("sunbane_glow", color=(1.0, 0.48, 0.12), emissive=(0.98, 0.40, 0.08), roughness=0.20)

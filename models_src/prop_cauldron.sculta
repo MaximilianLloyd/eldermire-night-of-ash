@@ -1,0 +1,30 @@
+# Witch Mire Cauldron — Cast-Iron Cauldron on 3 Feet with Eerie Green Brew
+# Grounded solidly at z=0, height ~1.04m (ladle tip ~1.40m)
+
+# Cast-iron bulbous cauldron vessel, rolled rim, 3 stubby feet & side ring handles
+_vessel = revolve([
+  (0.0, 0.16), (0.28, 0.18), (0.48, 0.34), (0.56, 0.54),
+  (0.51, 0.78), (0.44, 0.91), (0.52, 0.98), (0.50, 1.04),
+  (0.42, 1.04), (0.39, 0.92), (0.42, 0.78), (0.0, 0.76)
+], segs=10)
+_belly_band = pipe(0.578, 0.535, 0.055, segs=10) | move(0, 0, 0.54)
+_foot = cone(0.072, 0.105, 0.27, segs=5) | rot(0, -12, 0) | move(0.31, 0, 0.15)
+_feet = _foot | radial(3, r=0, axis="z")
+_lug_r = box(0.14, 0.11, 0.12) | move(0.52, 0, 0.80)
+_ring_r = torus(0.10, 0.022, segs=8, rings=4) | rot(0, 74, 0) | move(0.58, 0, 0.72)
+_handles = _lug_r | add(_ring_r) | add((_lug_r | add(_ring_r)) | mirror("x"))
+cauldron_iron = _vessel | add(_belly_band) | add(_feet) | add(_handles) | align_z0(0) | flat() | mat("cast_iron", color=(0.14, 0.14, 0.16), metallic=0.72, roughness=0.62)
+
+# Eerie glowing green witch-mire potion brew & rising toxic bubbles (offset from inner wall for clean manifold export)
+_brew_disc = revolve([(0.0, 0.79), (0.395, 0.80), (0.405, 0.915), (0.27, 0.945), (0.0, 0.955)], segs=9)
+_b1 = sphere(0.072, segs=6, rings=4) | move(0.14, -0.10, 0.96)
+_b2 = sphere(0.052, segs=6, rings=4) | move(-0.18, 0.12, 0.95)
+_b3 = sphere(0.060, segs=6, rings=4) | move(-0.04, -0.20, 0.95)
+_b4 = sphere(0.040, segs=5, rings=3) | move(0.20, 0.14, 0.94)
+_b5 = sphere(0.048, segs=6, rings=4) | move(-0.14, -0.04, 0.98)
+_b6 = sphere(0.032, segs=5, rings=3) | move(0.06, 0.17, 1.03)
+mire_brew = _brew_disc | add(_b1) | add(_b2) | add(_b3) | add(_b4) | add(_b5) | add(_b6) | flat() | mat("mire_brew", color=(0.24, 0.96, 0.40), emissive=(0.18, 0.90, 0.32), roughness=0.22)
+
+# Crooked bog-wood witch stirring ladle rising out of the brew (knob locked onto shaft tip before rotation)
+_ladle_raw = cyl(0.024, 0.72, segs=5) | add(sphere(0.040, segs=6, rings=4) | move(0, 0, 0.36))
+witch_ladle = _ladle_raw | rot(22, -16, 0) | move(0.10, 0.06, 1.06) | flat() | mat("bog_wood", color=(0.24, 0.18, 0.13), metallic=0.06, roughness=0.88)
