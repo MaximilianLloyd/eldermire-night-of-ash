@@ -1,0 +1,25 @@
+# Witch-Iron Reaper Scythe (PS1/PS2 iconic curved scythe)
+
+# Long gnarled ironwood shaft
+_shaft = cyl(0.026, 2.25, segs=6) | move(0, 0, 0.85)
+_butt_spike = cone(0.032, 0.005, 0.24, segs=6) | rot(180, 0, 0) | move(0, 0, -0.39)
+shaft = _shaft | add(_butt_spike) | flat() | mat("ironwood", color=(0.20, 0.16, 0.13), metallic=0.18, roughness=0.82)
+
+# Iron collar & counterweight spur
+_collar = cyl(0.052, 0.22, segs=6) | move(0, 0, 1.92)
+_spur = extrude2d([(0.0, 1.88), (-0.22, 1.96), (-0.28, 1.86), (-0.04, 1.82)], -0.028, 0.028, plane="xz")
+fittings = _collar | add(_spur) | flat() | mat("witch_iron", color=(0.22, 0.20, 0.24), metallic=0.78, roughness=0.45)
+
+# Sweeping crescent reaper blade projecting forward (+X)
+_scythe_pts = [
+  (0.02, 2.02), (0.34, 2.08), (0.68, 1.96), (0.94, 1.72), (1.08, 1.38),
+  (0.98, 1.46), (0.78, 1.72), (0.50, 1.86), (0.20, 1.89), (0.02, 1.84)
+]
+blade = extrude2d(_scythe_pts, -0.015, 0.015, plane="xz") | flat() | mat("reaper_steel", color=(0.28, 0.24, 0.34), metallic=0.85, roughness=0.32)
+
+# Abyssal violet edge glow along inner curve
+_glow_pts = [
+  (0.18, 1.90), (0.48, 1.87), (0.76, 1.73), (0.96, 1.48),
+  (0.92, 1.44), (0.72, 1.67), (0.45, 1.81), (0.16, 1.84)
+]
+abyss_edge = extrude2d(_glow_pts, -0.018, 0.018, plane="xz") | flat() | mat("abyss_glow", color=(0.74, 0.36, 1.0), emissive=(0.68, 0.30, 1.0), roughness=0.18)

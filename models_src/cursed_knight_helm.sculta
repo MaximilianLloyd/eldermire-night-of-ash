@@ -1,0 +1,27 @@
+# Ancient Cursed Knight — Horned Gothic Greathelm (PS1/PS2 faceted low-poly)
+
+# Tapered octagonal helm shell + pointed crown
+_crown = revolve([(0.165, 0.0), (0.175, 0.10), (0.17, 0.24), (0.13, 0.33), (0.04, 0.38), (0.0, 0.40)], segs=8)
+_visor_cut = box(0.24, 0.12, 0.032) | move(0, -0.15, 0.195)
+_breath_l = box(0.016, 0.08, 0.065) | move(-0.065, -0.15, 0.095)
+_breath_r = box(0.016, 0.08, 0.065) | move(0.065, -0.15, 0.095)
+helm_shell = _crown | cut(_visor_cut) | cut(_breath_l) | cut(_breath_r) | flat() | mat("cursed_iron", color=(0.17, 0.19, 0.23), metallic=0.72, roughness=0.48)
+
+# Pronounced brow ridge, vertical nasal bar & neck gorget rim
+_brow = extrude2d([(-0.17, 0.0), (0.0, -0.055), (0.17, 0.0), (0.15, 0.04), (0.0, -0.01), (-0.15, 0.04)], 0.215, 0.255, plane="xy") | move(0, -0.145, 0)
+_nasal = box(0.032, 0.055, 0.24) | move(0, -0.165, 0.145)
+_gorget = pipe(0.182, 0.155, 0.042, segs=8) | move(0, 0, 0.0)
+_crest = extrude2d([(0.0, 0.24), (-0.09, 0.37), (0.02, 0.44), (0.14, 0.36), (0.12, 0.22)], -0.014, 0.014, plane="yz")
+helm_trim = _brow | add(_nasal) | add(_gorget) | add(_crest) | flat() | mat("aged_bronze", color=(0.42, 0.33, 0.20), metallic=0.80, roughness=0.42)
+
+# Glowing spectral eye slits recessed inside the visor
+_eye_l = box(0.068, 0.03, 0.022) | rot(0, 0, 12) | move(-0.068, -0.148, 0.195)
+_eye_r = box(0.068, 0.03, 0.022) | rot(0, 0, -12) | move(0.068, -0.148, 0.195)
+spectral_eyes = _eye_l | add(_eye_r) | flat() | mat("spectral_eyes", color=(0.35, 0.95, 0.90), emissive=(0.45, 1.0, 0.92), roughness=0.15)
+
+# Sweeping curved cursed horns (left & right)
+_horn_r_base = cone(0.048, 0.030, 0.16, segs=6) | rot(10, 68, 0) | move(0.17, -0.01, 0.26)
+_horn_r_mid  = cone(0.031, 0.016, 0.17, segs=6) | rot(26, 26, 0) | move(0.28, -0.05, 0.35)
+_horn_r_tip  = cone(0.017, 0.004, 0.12, segs=6) | rot(42, -8, 0) | move(0.31, -0.12, 0.46)
+_horn_r = _horn_r_base | add(_horn_r_mid) | add(_horn_r_tip)
+horns = _horn_r | add(_horn_r | mirror("x")) | flat() | mat("ancient_horn", color=(0.24, 0.22, 0.20), metallic=0.35, roughness=0.68)

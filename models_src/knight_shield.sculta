@@ -1,0 +1,11 @@
+# Ancient Cursed Knight — Gothic Kite Buckler Shield
+
+_shield_shape = [(0.0, -0.44), (0.24, -0.18), (0.31, 0.16), (0.26, 0.36), (0.0, 0.40), (-0.26, 0.36), (-0.31, 0.16), (-0.24, -0.18)]
+shield_plate = extrude2d(_shield_shape, -0.024, 0.024, plane="xz") | flat() | mat("cursed_plate", color=(0.15, 0.16, 0.19), metallic=0.72, roughness=0.52)
+
+_boss = cone(0.11, 0.025, 0.085, segs=6) | rot(90, 0, 0) | move(0, -0.06, 0.04)
+_cross_v = box(0.055, 0.062, 0.68) | move(0, -0.005, -0.01)
+_cross_h = box(0.50, 0.062, 0.055) | move(0, -0.005, 0.12)
+shield_trim = _boss | add(_cross_v) | add(_cross_h) | flat() | mat("aged_bronze", color=(0.40, 0.31, 0.19), metallic=0.78, roughness=0.46)
+
+shield_sigil = cone(0.045, 0.01, 0.03, segs=4) | rot(90, 0, 0) | move(0, -0.098, 0.04) | flat() | mat("curse_gem", color=(0.35, 0.92, 0.88), emissive=(0.35, 0.92, 0.88), roughness=0.18)

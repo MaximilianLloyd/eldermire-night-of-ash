@@ -1,0 +1,13 @@
+# Runic Obsidian Maul — Colossal poise-shattering warhammer
+
+_shaft = cyl(0.036, 1.78, segs=6) | move(0, 0, 0.62)
+_pommel = cone(0.055, 0.015, 0.16, segs=6) | rot(180, 0, 0) | move(0, 0, -0.35)
+shaft = _shaft | add(_pommel) | flat() | mat("iron_haft", color=(0.18, 0.17, 0.19), metallic=0.72, roughness=0.55)
+
+_head_core = box(0.72, 0.34, 0.36) | bevel("all", 0.045, segs=1) | move(0, 0, 1.56)
+_top_spike = cone(0.07, 0.01, 0.24, segs=4) | move(0, 0, 1.86)
+hammer_head = _head_core | add(_top_spike) | flat() | mat("obsidian_block", color=(0.11, 0.10, 0.14), metallic=0.65, roughness=0.42)
+
+_rune_band = box(0.76, 0.08, 0.10) | move(0, 0, 1.56)
+_rune_v = box(0.10, 0.37, 0.39) | move(0, 0, 1.56)
+runic_inlay = _rune_band | add(_rune_v) | flat() | mat("abyss_runes", color=(0.68, 0.36, 1.0), emissive=(0.64, 0.30, 1.0), roughness=0.18)

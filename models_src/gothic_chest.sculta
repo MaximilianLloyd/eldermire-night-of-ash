@@ -1,0 +1,16 @@
+# Gothic Iron-Banded Reliquary Chest (base + vaulted lid)
+
+_body = box(1.24, 0.78, 0.56) | move(0, 0, 0.28)
+_lid = cyl(0.39, 1.24, segs=8, axis="x") | intersect(box(1.26, 0.80, 0.42) | move(0, 0, 0.21)) | move(0, 0, 0.56)
+chest_wood = _body | add(_lid) | flat() | mat("ancient_oak", color=(0.22, 0.15, 0.10), metallic=0.08, roughness=0.88)
+
+_band1 = box(0.09, 0.82, 0.58) | move(-0.46, 0, 0.29)
+_band2 = box(0.09, 0.82, 0.58) | move(0.46, 0, 0.29)
+_band_top1 = cyl(0.405, 0.09, segs=8, axis="x") | intersect(box(0.12, 0.84, 0.44) | move(0, 0, 0.22)) | move(-0.46, 0, 0.56)
+_band_top2 = cyl(0.405, 0.09, segs=8, axis="x") | intersect(box(0.12, 0.84, 0.44) | move(0, 0, 0.22)) | move(0.46, 0, 0.56)
+_rim = box(1.28, 0.82, 0.07) | move(0, 0, 0.56)
+iron_bands = _band1 | add(_band2) | add(_band_top1) | add(_band_top2) | add(_rim) | flat() | mat("dark_iron", color=(0.18, 0.18, 0.20), metallic=0.78, roughness=0.52)
+
+_lock_plate = box(0.20, 0.06, 0.24) | move(0, -0.40, 0.52)
+_gem = cone(0.04, 0.01, 0.05, segs=4) | rot(90, 0, 0) | move(0, -0.44, 0.52)
+clasp = _lock_plate | add(_gem) | flat() | mat("antique_gold", color=(0.74, 0.56, 0.24), emissive=(0.35, 0.22, 0.06), metallic=0.85, roughness=0.32)

@@ -1,0 +1,14 @@
+# Ancient Carved Lore Monolith — Weathered Gothic Standing Stone
+
+_base = cone(0.75, 0.62, 0.34, segs=6) | move(0, 0, 0.17)
+_slab_pts = [(-0.46, 0.30), (0.48, 0.30), (0.42, 1.85), (0.28, 2.38), (0.04, 2.68), (-0.22, 2.48), (-0.38, 1.92), (-0.34, 1.45), (-0.44, 1.32)]
+_slab = extrude2d(_slab_pts, -0.18, 0.18, plane="xz")
+stone = _base | add(_slab) | flat() | mat("carved_granite", color=(0.21, 0.23, 0.25), metallic=0.06, roughness=0.94)
+
+# Glowing recessed ancient rune lines along the front face
+_r1 = box(0.32, 0.05, 0.045) | move(0, -0.18, 1.85)
+_r2 = box(0.24, 0.05, 0.045) | move(0.02, -0.18, 1.56)
+_r3 = box(0.30, 0.05, 0.045) | move(-0.02, -0.18, 1.28)
+_r4 = box(0.18, 0.05, 0.045) | move(0, -0.18, 1.00)
+_rv = box(0.045, 0.05, 1.15) | move(0, -0.18, 1.52)
+runes = _r1 | add(_r2) | add(_r3) | add(_r4) | add(_rv) | flat() | mat("lore_rune_glow", color=(0.45, 0.85, 0.92), emissive=(0.38, 0.78, 0.88), roughness=0.22)

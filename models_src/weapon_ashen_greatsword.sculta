@@ -1,0 +1,20 @@
+# Ashen Sovereign's Greatsword (PS1/PS2 iconic hero boss weapon)
+# Grip at origin (0,0,0), blade extends up along +Z (glTF converts Z-up -> +Y!)
+
+# Leather-wrapped grip & jagged pommel
+_grip = cyl(0.032, 0.44, segs=6) | move(0, 0, 0.0)
+_pommel = cone(0.055, 0.075, 0.07, segs=6) | move(0, 0, -0.25)
+_pommel_tip = cone(0.075, 0.015, 0.09, segs=6) | move(0, 0, -0.33)
+hilt = _grip | add(_pommel) | add(_pommel_tip) | flat() | mat("cinder_bronze", color=(0.36, 0.26, 0.18), metallic=0.80, roughness=0.45)
+
+# Swept horned gothic crossguard
+_guard_wing = extrude2d([(0.0, 0.22), (0.34, 0.27), (0.40, 0.36), (0.28, 0.34), (0.14, 0.29), (0.0, 0.30)], -0.05, 0.05, plane="xz")
+_guard = _guard_wing | add(_guard_wing | mirror("x"))
+guard = _guard | flat() | mat("aged_iron", color=(0.24, 0.21, 0.20), metallic=0.78, roughness=0.48)
+
+# Wide serrated obsidian blade with diamond bevel cross-section
+_blade_profile = [(0.0, 0.28), (0.125, 0.34), (0.115, 0.85), (0.145, 0.92), (0.105, 1.42), (0.13, 1.50), (0.085, 1.98), (0.0, 2.34), (-0.085, 1.98), (-0.13, 1.50), (-0.105, 1.42), (-0.145, 0.92), (-0.115, 0.85), (-0.125, 0.34)]
+blade = extrude2d(_blade_profile, -0.024, 0.024, plane="xz") | flat() | mat("obsidian_steel", color=(0.11, 0.10, 0.13), metallic=0.85, roughness=0.35)
+
+# Glowing molten ember vein down the fuller
+ember_vein = extrude2d([(0.0, 0.34), (0.026, 0.42), (0.020, 1.75), (0.0, 2.02), (-0.020, 1.75), (-0.026, 0.42)], -0.028, 0.028, plane="xz") | flat() | mat("molten_ember", color=(1.0, 0.38, 0.10), emissive=(1.0, 0.36, 0.06), roughness=0.2)

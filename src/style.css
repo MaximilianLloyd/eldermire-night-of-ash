@@ -1,0 +1,2137 @@
+/* ==========================================================================
+   ELDERMIRE: NIGHT OF ASH — PS1/PS2 Gothic Dark-Fantasy Stylesheet
+   Inspired by Vagrant Story, King's Field, Silent Hill, Dark Souls, Castlevania
+   ========================================================================== */
+
+:root {
+  /* Core Palette */
+  --bg-void: #050608;
+  --bg-panel: rgba(10, 12, 16, 0.88);
+  --bg-panel-solid: #0b0d12;
+  --bg-panel-elevated: rgba(17, 19, 25, 0.94);
+  --bg-recessed: rgba(6, 7, 10, 0.92);
+
+  /* Metals & Borders */
+  --bronze-light: #9a8362;
+  --bronze-mid: #6e5d46;
+  --bronze-dark: #332b22;
+  --iron-edge: #1c1814;
+  --gold-antique: #d4a957;
+  --gold-bright: #f2cf84;
+  --gold-dim: #8a6d38;
+
+  /* Typography Inks */
+  --ink-parchment: #dfd6c3;
+  --ink-muted: #9e9584;
+  --ink-faint: #6c6558;
+  --ink-crimson: #d94a4f;
+
+  /* Vitals & Bars */
+  --hp-dark: #6b151a;
+  --hp-start: #9e2329;
+  --hp-end: #d1363c;
+  --hp-trail: #c78b4a;
+
+  --stam-dark: #1d4d35;
+  --stam-start: #2f7a53;
+  --stam-end: #4ab87c;
+
+  --xp-dark: #1d4d5e;
+  --xp-start: #3a8aa3;
+  --xp-end: #7ce8ff;
+
+  /* Rarities */
+  --rarity-common: #b8b2a6;
+  --rarity-uncommon: #6fd18b;
+  --rarity-rare: #6aa9ff;
+  --rarity-epic: #c07bff;
+  --rarity-legendary: #ffb84d;
+
+  /* Fonts */
+  --font-serif: 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Courier New', Courier, monospace;
+}
+
+/* --------------------------------------------------------------------------
+   Base Reset & Viewport Layout
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--ink-parchment);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-void);
+}
+
+#game-canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Subtle dark PS2 lens vignette around edges */
+#ui-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 62%,
+    rgba(4, 5, 8, 0.48) 100%
+  );
+  z-index: 1;
+}
+
+/* Optional CSS CRT scanlines overlay (toggled via class on #app or body) */
+.crt-scanlines::after,
+#app.crt-scanlines::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.16) 3px,
+    rgba(0, 0, 0, 0.16) 4px
+  );
+  opacity: 0.55;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Gothic Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #090a0e;
+  border-left: 1px solid var(--bronze-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--bronze-mid), var(--bronze-dark));
+  border: 1px solid var(--iron-edge);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--gold-antique), var(--bronze-mid));
+}
+
+/* --------------------------------------------------------------------------
+   Shared Rarity Classes
+   -------------------------------------------------------------------------- */
+
+.rarity-common {
+  --rarity-color: var(--rarity-common);
+  color: var(--rarity-common);
+  border-color: rgba(184, 178, 166, 0.55);
+}
+
+.rarity-uncommon {
+  --rarity-color: var(--rarity-uncommon);
+  color: var(--rarity-uncommon);
+  border-color: rgba(111, 209, 139, 0.65);
+}
+
+.rarity-rare {
+  --rarity-color: var(--rarity-rare);
+  color: var(--rarity-rare);
+  border-color: rgba(106, 169, 255, 0.72);
+}
+
+.rarity-epic {
+  --rarity-color: var(--rarity-epic);
+  color: var(--rarity-epic);
+  border-color: rgba(192, 123, 255, 0.78);
+}
+
+.rarity-legendary {
+  --rarity-color: var(--rarity-legendary);
+  color: var(--rarity-legendary);
+  border-color: rgba(255, 184, 77, 0.88);
+}
+
+/* --------------------------------------------------------------------------
+   Shared Gothic Modal, Panel, Button & Tab Components
+   (Used across HUD, Pause, Lore, Inventory, Map, and Title Screen)
+   -------------------------------------------------------------------------- */
+
+.gothic-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: auto;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 11, 16, 0.76) 0%,
+    rgba(3, 4, 7, 0.94) 100%
+  );
+  backdrop-filter: blur(2px);
+  animation: gothicFadeIn 0.2s ease-out;
+}
+
+.gothic-panel {
+  position: relative;
+  background-color: var(--bg-panel);
+  background-image:
+    radial-gradient(circle 2.4px at 7px 7px, var(--gold-antique) 0%, var(--bronze-mid) 55%, var(--iron-edge) 85%, transparent 100%),
+    radial-gradient(circle 2.4px at calc(100% - 7px) 7px, var(--gold-antique) 0%, var(--bronze-mid) 55%, var(--iron-edge) 85%, transparent 100%),
+    radial-gradient(circle 2.4px at 7px calc(100% - 7px), var(--gold-antique) 0%, var(--bronze-mid) 55%, var(--iron-edge) 85%, transparent 100%),
+    radial-gradient(circle 2.4px at calc(100% - 7px) calc(100% - 7px), var(--gold-antique) 0%, var(--bronze-mid) 55%, var(--iron-edge) 85%, transparent 100%),
+    linear-gradient(180deg, rgba(138, 112, 76, 0.14) 0%, rgba(12, 14, 20, 0) 22%, rgba(2, 3, 5, 0.42) 100%);
+  border: 2px solid var(--bronze-mid);
+  border-radius: 1px;
+  outline: 1px solid var(--iron-edge);
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 169, 87, 0.2),
+    inset 0 0 0 3px #17130f,
+    inset 0 0 0 4px rgba(110, 93, 70, 0.32),
+    inset 0 14px 28px rgba(0, 0, 0, 0.55),
+    0 10px 32px rgba(0, 0, 0, 0.85);
+  color: var(--ink-parchment);
+}
+
+.gothic-panel-compact {
+  position: relative;
+  background-color: var(--bg-panel);
+  background-image: linear-gradient(
+    180deg,
+    rgba(110, 93, 70, 0.12) 0%,
+    rgba(10, 12, 16, 0) 30%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  border: 1px solid var(--bronze-mid);
+  border-radius: 1px;
+  box-shadow:
+    inset 0 0 0 1px var(--bronze-dark),
+    0 4px 16px rgba(0, 0, 0, 0.78);
+  color: var(--ink-parchment);
+}
+
+.gothic-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--bronze-dark);
+  box-shadow: 0 1px 0 rgba(212, 169, 87, 0.12);
+}
+
+.gothic-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 14px rgba(212, 169, 87, 0.2);
+}
+
+.gothic-subtitle {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.gothic-divider {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  margin: 12px 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--bronze-dark) 12%,
+    var(--bronze-mid) 35%,
+    var(--gold-antique) 50%,
+    var(--bronze-mid) 65%,
+    var(--bronze-dark) 88%,
+    transparent 100%
+  );
+}
+
+.gothic-divider::after {
+  content: '◆';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -52%);
+  font-size: 9px;
+  color: var(--gold-antique);
+  background: var(--bg-panel-solid);
+  padding: 0 6px;
+  text-shadow: 0 0 6px rgba(212, 169, 87, 0.5);
+}
+
+.gothic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-parchment);
+  background: linear-gradient(180deg, #27221c 0%, #171411 52%, #110f0d 100%);
+  border: 1px solid var(--bronze-mid);
+  border-radius: 1px;
+  box-shadow:
+    inset 0 1px 0 rgba(212, 169, 87, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8),
+    0 2px 8px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease, transform 0.08s ease;
+}
+
+.gothic-btn:hover:not(:disabled) {
+  color: var(--gold-bright);
+  border-color: var(--gold-antique);
+  background: linear-gradient(180deg, #352c22 0%, #211b15 55%, #17130f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 207, 132, 0.4),
+    0 0 12px rgba(212, 169, 87, 0.24),
+    0 3px 10px rgba(0, 0, 0, 0.8);
+}
+
+.gothic-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #17130f 0%, #211b15 100%);
+}
+
+.gothic-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.gothic-btn.gothic-btn-primary,
+.gothic-btn-primary {
+  border-color: var(--gold-antique);
+  color: var(--gold-bright);
+  background: linear-gradient(180deg, #3d301d 0%, #241b11 55%, #19120b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 207, 132, 0.4),
+    0 0 14px rgba(212, 169, 87, 0.18),
+    0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.gothic-btn.gothic-btn-primary:hover:not(:disabled),
+.gothic-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #523f24 0%, #312415 55%, #21180e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 207, 132, 0.55),
+    0 0 20px rgba(212, 169, 87, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.85);
+}
+
+.gothic-btn.gothic-btn-danger,
+.gothic-btn-danger {
+  border-color: #8c2c30;
+  color: #f0b8ba;
+  background: linear-gradient(180deg, #3a1417 0%, #230c0e 55%, #180809 100%);
+}
+
+.gothic-btn.gothic-btn-danger:hover:not(:disabled),
+.gothic-btn-danger:hover:not(:disabled) {
+  border-color: var(--hp-end);
+  color: #ffdfe0;
+  background: linear-gradient(180deg, #521a1f 0%, #301013 100%);
+  box-shadow: 0 0 14px rgba(209, 54, 60, 0.35);
+}
+
+.gothic-btn-sm {
+  padding: 5px 10px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.gothic-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  border-bottom: 1px solid var(--bronze-mid);
+  margin-bottom: 14px;
+}
+
+.gothic-tab {
+  position: relative;
+  padding: 8px 16px;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  background: linear-gradient(180deg, rgba(22, 20, 18, 0.85), rgba(10, 11, 15, 0.92));
+  border: 1px solid var(--bronze-dark);
+  border-bottom: none;
+  border-radius: 1px 1px 0 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.gothic-tab:hover {
+  color: var(--ink-parchment);
+  border-color: var(--bronze-mid);
+}
+
+.gothic-tab.active {
+  color: var(--gold-bright);
+  border-color: var(--gold-antique);
+  background: linear-gradient(180deg, rgba(58, 46, 31, 0.92), rgba(18, 16, 15, 0.96));
+  box-shadow: inset 0 1px 0 rgba(242, 207, 132, 0.45);
+  margin-bottom: -1px;
+  padding-bottom: 9px;
+}
+
+.gothic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+  background: rgba(34, 27, 18, 0.92);
+  border: 1px solid var(--bronze-mid);
+  border-radius: 1px;
+}
+
+.gothic-slot {
+  background: var(--bg-recessed);
+  border: 1px solid var(--bronze-dark);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.gothic-slot:hover {
+  border-color: var(--bronze-light);
+}
+
+.gothic-slot.rarity-common,
+.gothic-panel.rarity-common { border-color: rgba(184, 178, 166, 0.55); color: var(--ink-parchment); }
+.gothic-slot.rarity-uncommon,
+.gothic-panel.rarity-uncommon { border-color: rgba(111, 209, 139, 0.65); color: var(--ink-parchment); }
+.gothic-slot.rarity-rare,
+.gothic-panel.rarity-rare { border-color: rgba(106, 169, 255, 0.72); color: var(--ink-parchment); }
+.gothic-slot.rarity-epic,
+.gothic-panel.rarity-epic { border-color: rgba(192, 123, 255, 0.78); color: var(--ink-parchment); }
+.gothic-slot.rarity-legendary,
+.gothic-panel.rarity-legendary {
+  border-color: rgba(255, 184, 77, 0.9);
+  color: var(--ink-parchment);
+  box-shadow: inset 0 0 12px rgba(255, 184, 77, 0.14), 0 0 12px rgba(255, 184, 77, 0.16);
+}
+
+/* Form controls inside Gothic Modals */
+.gothic-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: #090a0d;
+  border: 1px solid var(--bronze-dark);
+  outline: none;
+  cursor: pointer;
+}
+
+.gothic-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  background: linear-gradient(180deg, var(--gold-bright), var(--bronze-mid));
+  border: 1px solid var(--iron-edge);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+}
+
+.gothic-slider::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--gold-bright), var(--bronze-mid));
+  border: 1px solid var(--iron-edge);
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   HUD Root & World-Projected Layer
+   -------------------------------------------------------------------------- */
+
+.hud-root {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.hud-root.hud-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hud-world-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Top-Left: Cursed Knight Level Crest, Vitals & Active Buffs
+   -------------------------------------------------------------------------- */
+
+.hud-top-left {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 390px;
+}
+
+.hud-vitals-frame {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+}
+
+.hud-level-crest {
+  position: relative;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #2a241b 0%, #12100d 72%, #090807 100%);
+  border: 2px solid var(--bronze-mid);
+  box-shadow:
+    inset 0 0 0 2px #16120e,
+    inset 0 0 10px rgba(0, 0, 0, 0.85),
+    0 2px 10px rgba(0, 0, 0, 0.85);
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+}
+
+.hud-level-crest-wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-level-crest-wrap.has-skill-points .hud-level-crest {
+  border-color: var(--gold-bright);
+  background: radial-gradient(circle at 50% 35%, #4d3b1e 0%, #1f170d 72%, #0d0a06 100%);
+  animation: crestGoldPulse 1.8s ease-in-out infinite;
+}
+
+.hud-level-label {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bronze-light);
+  line-height: 1;
+}
+
+.hud-level-value {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  line-height: 1.1;
+}
+
+.hud-levelup-badge {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #161006;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold-antique));
+  border: 1px solid #fff0c2;
+  box-shadow: 0 0 10px rgba(212, 169, 87, 0.75);
+  animation: levelBadgeFloat 1.6s ease-in-out infinite;
+}
+
+.hud-bars-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 248px;
+}
+
+.hud-knight-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-knight-name {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.hud-stance-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.hud-stance-tag.stance-parry {
+  color: var(--gold-bright);
+  text-shadow: 0 0 8px rgba(242, 207, 132, 0.8);
+}
+
+.hud-stance-tag.stance-block {
+  color: #9dc5e6;
+}
+
+.hud-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.hud-bar-label {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hud-bar-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-parchment);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.hud-bar-track {
+  position: relative;
+  width: 100%;
+  height: 13px;
+  background: #08090c;
+  border: 1px solid var(--bronze-mid);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(212, 169, 87, 0.12);
+  overflow: hidden;
+}
+
+.hud-bar-track.track-stamina {
+  height: 9px;
+}
+
+.hud-bar-track.track-xp {
+  height: 6px;
+  border-color: var(--bronze-dark);
+}
+
+/* Segmented PS1/PS2 tick overlay */
+.hud-bar-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(0, 0, 0, 0.25) 100%),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 23px, rgba(0, 0, 0, 0.35) 23px, rgba(0, 0, 0, 0.35) 24px);
+}
+
+.hud-bar-trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(90deg, #9a6030, var(--hp-trail));
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud-bar-fill {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+}
+
+.hud-bar-fill.fill-hp {
+  background: linear-gradient(90deg, var(--hp-dark) 0%, var(--hp-start) 35%, var(--hp-end) 100%);
+  box-shadow: 0 0 8px rgba(209, 54, 60, 0.45);
+  transition: width 0.12s linear;
+}
+
+.hud-bar-fill.fill-hp.low-hp {
+  animation: lowHpPulse 0.9s ease-in-out infinite;
+}
+
+.hud-bar-fill.fill-stamina {
+  background: linear-gradient(90deg, var(--stam-dark) 0%, var(--stam-start) 35%, var(--stam-end) 100%);
+  box-shadow: 0 0 6px rgba(74, 184, 124, 0.35);
+  transition: width 0.06s linear;
+}
+
+.hud-bar-fill.fill-xp {
+  background: linear-gradient(90deg, var(--xp-dark) 0%, var(--xp-start) 40%, var(--xp-end) 100%);
+  box-shadow: 0 0 8px rgba(124, 232, 255, 0.5);
+  transition: width 0.25s ease-out;
+}
+
+/* Active Buff Strip */
+.hud-buffs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.hud-buff-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: rgba(10, 12, 16, 0.9);
+  border: 1px solid var(--bronze-mid);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  font-size: 11px;
+}
+
+.hud-buff-dot {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.hud-buff-name {
+  color: var(--ink-parchment);
+  letter-spacing: 0.05em;
+}
+
+.hud-buff-timer {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Top-Center: Gothic Compass Strip, Biome Name & Elder Seals Counter
+   -------------------------------------------------------------------------- */
+
+.hud-top-center {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-compass-shell {
+  position: relative;
+  width: 360px;
+  height: 30px;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 12, 16, 0) 0%,
+    rgba(10, 12, 16, 0.86) 14%,
+    rgba(10, 12, 16, 0.9) 50%,
+    rgba(10, 12, 16, 0.86) 86%,
+    rgba(10, 12, 16, 0) 100%
+  );
+  border-top: 1px solid rgba(110, 93, 70, 0.7);
+  border-bottom: 1px solid rgba(110, 93, 70, 0.7);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+
+.hud-compass-needle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--gold-bright);
+  z-index: 4;
+  filter: drop-shadow(0 0 4px rgba(212, 169, 87, 0.75));
+}
+
+.hud-compass-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-compass-cardinal {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+
+.hud-compass-cardinal.is-primary {
+  font-size: 13px;
+  color: var(--ink-parchment);
+}
+
+.hud-compass-cardinal.is-north {
+  color: var(--gold-bright);
+  text-shadow: 0 0 8px rgba(212, 169, 87, 0.65);
+}
+
+.hud-compass-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 11px;
+  line-height: 1;
+  z-index: 3;
+  text-shadow: 0 0 5px #000;
+}
+
+.hud-compass-marker.marker-seal {
+  color: #e676ff;
+  filter: drop-shadow(0 0 5px rgba(192, 123, 255, 0.85));
+}
+
+.hud-compass-marker.marker-seal.is-broken {
+  color: #6b6575;
+  opacity: 0.45;
+  filter: none;
+}
+
+.hud-compass-marker.marker-shrine {
+  color: #ffbe5c;
+  filter: drop-shadow(0 0 5px rgba(255, 184, 77, 0.8));
+}
+
+.hud-compass-marker.marker-shrine.is-unlit {
+  color: #9e9584;
+  opacity: 0.72;
+  filter: none;
+}
+
+.hud-biome-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 12, 16, 0) 0%,
+    rgba(10, 12, 16, 0.82) 15%,
+    rgba(10, 12, 16, 0.82) 85%,
+    rgba(10, 12, 16, 0) 100%
+  );
+}
+
+.hud-biome-name {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-parchment);
+  text-shadow: 0 1px 4px #000;
+}
+
+.hud-biome-sep {
+  color: var(--bronze-mid);
+  font-size: 10px;
+}
+
+.hud-seals-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--gold-antique);
+  text-shadow: 0 1px 3px #000;
+}
+
+.hud-seals-counter.all-broken {
+  color: #ff9c66;
+  text-shadow: 0 0 8px rgba(255, 120, 66, 0.65);
+}
+
+/* --------------------------------------------------------------------------
+   Top-Right: Pointer Lock Hint, FPS Readout & Loot Toast Stack
+   -------------------------------------------------------------------------- */
+
+.hud-top-right {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 340px;
+  z-index: 60;
+}
+
+.hud-meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-fps-pill {
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+  background: rgba(10, 12, 16, 0.78);
+  border: 1px solid var(--bronze-dark);
+}
+
+.hud-pointer-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  background: rgba(12, 13, 18, 0.88);
+  border: 1px solid var(--bronze-mid);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  animation: subtlePulse 2.4s ease-in-out infinite;
+}
+
+.hud-pointer-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--gold-antique);
+  transform: rotate(45deg);
+}
+
+.hud-toast-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+}
+
+.hud-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+  max-width: 330px;
+  padding: 8px 12px;
+  background: rgba(10, 12, 16, 0.92);
+  border: 1px solid var(--bronze-mid);
+  border-left-width: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 4px 16px rgba(0, 0, 0, 0.85);
+  color: var(--ink-parchment);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  animation: toastSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hud-toast.toast-leaving {
+  animation: toastFadeOut 0.38s ease-in forwards;
+}
+
+.hud-toast-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-toast-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.hud-toast-text {
+  line-height: 1.3;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom-Left: Equipped Weapons, Quick Consumables & Control Legend
+   -------------------------------------------------------------------------- */
+
+.hud-bottom-left {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 470px;
+}
+
+.hud-loadout-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.hud-weapons-stack {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.hud-weapon-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 176px;
+  max-width: 215px;
+  padding: 7px 10px;
+  background: rgba(10, 12, 16, 0.9);
+  border: 1px solid var(--bronze-mid);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.8);
+  color: var(--ink-parchment);
+  transition: border-color 0.16s ease, opacity 0.16s ease;
+}
+
+.hud-weapon-card.is-active {
+  border-width: 2px;
+  box-shadow:
+    inset 0 0 14px rgba(212, 169, 87, 0.14),
+    0 0 14px rgba(0, 0, 0, 0.85);
+}
+
+.hud-weapon-card.is-secondary {
+  min-width: 142px;
+  max-width: 175px;
+  opacity: 0.72;
+  padding: 6px 8px;
+}
+
+.hud-weapon-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-recessed);
+  border: 1px solid var(--bronze-dark);
+  padding: 3px;
+}
+
+.hud-weapon-card.is-secondary .hud-weapon-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.hud-weapon-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud-weapon-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hud-weapon-slot-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hud-weapon-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-parchment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000;
+}
+
+.hud-weapon-card.is-secondary .hud-weapon-name {
+  font-size: 11px;
+}
+
+.hud-weapon-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+/* Quick-Use Consumables */
+.hud-consumables-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-consumable-slot {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 16, 0.9);
+  border: 1px solid var(--bronze-mid);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.85),
+    0 3px 10px rgba(0, 0, 0, 0.78);
+}
+
+.hud-consumable-slot.is-empty {
+  opacity: 0.4;
+  border-color: var(--bronze-dark);
+}
+
+.hud-consumable-key {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--gold-antique);
+}
+
+.hud-consumable-icon {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-consumable-icon svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.hud-consumable-count {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-parchment);
+  text-shadow: 0 1px 3px #000;
+}
+
+.hud-consumable-label {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  display: none;
+}
+
+/* Compact Control Legend */
+.hud-controls-legend {
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  background: rgba(8, 10, 14, 0.72);
+  border: 1px solid rgba(51, 43, 34, 0.75);
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+}
+
+.hud-controls-legend kbd {
+  font-family: var(--font-mono);
+  color: var(--gold-antique);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom-Center: Dramatic PS2 Boss Health Bar
+   -------------------------------------------------------------------------- */
+
+.hud-boss-bar {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 64vw);
+  padding: 10px 18px 12px;
+  pointer-events: none;
+  animation: gothicFadeIn 0.35s ease-out;
+}
+
+.hud-boss-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+
+.hud-boss-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hud-boss-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-parchment);
+  text-shadow: 0 2px 6px #000, 0 0 14px rgba(158, 35, 41, 0.45);
+}
+
+.hud-boss-subtitle {
+  font-size: 11px;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  color: var(--gold-antique);
+}
+
+.hud-boss-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-boss-stagger {
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #160c05;
+  background: linear-gradient(180deg, #ffe094, #d4943a);
+  border: 1px solid #fff3cc;
+  box-shadow: 0 0 12px rgba(255, 196, 87, 0.85);
+  animation: staggerFlash 0.55s ease-in-out infinite;
+}
+
+.hud-boss-hp-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.hud-boss-track {
+  position: relative;
+  width: 100%;
+  height: 15px;
+  background: #070609;
+  border: 2px solid var(--bronze-mid);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.95),
+    0 0 14px rgba(158, 35, 41, 0.25);
+  overflow: hidden;
+}
+
+.hud-boss-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%, rgba(0, 0, 0, 0.35) 100%),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 54px, rgba(0, 0, 0, 0.42) 54px, rgba(0, 0, 0, 0.42) 56px);
+  pointer-events: none;
+}
+
+.hud-boss-trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(90deg, #8c5a2b, #d4a157);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud-boss-fill {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #5e1116 0%, var(--hp-start) 30%, var(--hp-end) 92%, #f05a5f 100%);
+  box-shadow: 0 0 12px rgba(209, 54, 60, 0.65);
+  transition: width 0.1s linear;
+}
+
+/* --------------------------------------------------------------------------
+   Center: Contextual Interact Prompt, Lock-On Reticle & Enemy Floating Bars
+   -------------------------------------------------------------------------- */
+
+.hud-interact-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 16px;
+  animation: promptPop 0.18s ease-out;
+}
+
+.hud-interact-key {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  background: linear-gradient(180deg, #32281c, #18130e);
+  border: 1px solid var(--gold-antique);
+  box-shadow: inset 0 1px 0 rgba(242, 207, 132, 0.35), 0 0 8px rgba(212, 169, 87, 0.25);
+}
+
+.hud-interact-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hud-interact-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-parchment);
+  text-shadow: 0 1px 3px #000;
+}
+
+.hud-interact-sublabel {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* Rotating Gothic Diamond Lock-On Reticle */
+.hud-lock-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  pointer-events: none;
+  z-index: 25;
+  will-change: transform;
+}
+
+.hud-lock-diamond-outer {
+  position: absolute;
+  inset: 4px;
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 10px rgba(242, 207, 132, 0.75), inset 0 0 6px rgba(242, 207, 132, 0.35);
+  animation: reticleSpin 3.6s linear infinite;
+}
+
+.hud-lock-diamond-inner {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--hp-end);
+  background: rgba(209, 54, 60, 0.28);
+  animation: reticleSpinReverse 2.4s linear infinite;
+}
+
+.hud-lock-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  margin-top: -2px;
+  background: #fff5d6;
+  box-shadow: 0 0 8px #ffd37a;
+  transform: rotate(45deg);
+}
+
+.hud-lock-name {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 7px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  background: rgba(8, 9, 13, 0.85);
+  border: 1px solid var(--bronze-mid);
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Floating Miniature Enemy HP Bars */
+.hud-enemy-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 82px;
+  margin-left: -41px;
+  margin-top: -18px;
+  pointer-events: none;
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  will-change: transform;
+}
+
+.hud-enemy-bar-name {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-parchment);
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+  white-space: nowrap;
+}
+
+.hud-enemy-bar-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(6, 7, 10, 0.92);
+  border: 1px solid var(--bronze-mid);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.hud-enemy-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--hp-start), var(--hp-end));
+}
+
+.hud-enemy-bar.is-staggered .hud-enemy-bar-track {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(242, 207, 132, 0.85);
+}
+
+.hud-enemy-bar.is-staggered .hud-enemy-bar-name {
+  color: var(--gold-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Region Discovery Banner (Souls / PS2 Horizontal Gothic Banner)
+   -------------------------------------------------------------------------- */
+
+.hud-region-banner {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 64px;
+  pointer-events: none;
+  text-align: center;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 7, 10, 0) 0%,
+    rgba(8, 10, 14, 0.82) 18%,
+    rgba(8, 10, 14, 0.88) 50%,
+    rgba(8, 10, 14, 0.82) 82%,
+    rgba(6, 7, 10, 0) 100%
+  );
+  opacity: 0;
+}
+
+.hud-region-banner.is-showing {
+  animation: regionBannerCycle 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hud-region-rule {
+  width: 340px;
+  max-width: 72vw;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--bronze-mid) 20%,
+    var(--gold-antique) 50%,
+    var(--bronze-mid) 80%,
+    transparent 100%
+  );
+}
+
+.hud-region-title {
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-parchment);
+  text-shadow: 0 2px 10px #000, 0 0 24px rgba(212, 169, 87, 0.25);
+}
+
+.hud-region-subtitle {
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  color: var(--gold-antique);
+  text-shadow: 0 1px 6px #000;
+}
+
+/* --------------------------------------------------------------------------
+   Floating Damage Numbers (.dmg-float, .dmg-crit, .dmg-parry, .dmg-player)
+   Positioned & animated per-frame by VfxSystem via inline transform/opacity
+   -------------------------------------------------------------------------- */
+
+.dmg-float {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  z-index: 28;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink-parchment);
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 2px 6px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.dmg-crit {
+  font-size: 26px;
+  color: var(--gold-bright);
+  letter-spacing: 0.04em;
+  text-shadow:
+    -1px -1px 0 #1a0d00,
+    1px -1px 0 #1a0d00,
+    -1px 1px 0 #1a0d00,
+    1px 1px 0 #1a0d00,
+    0 0 14px rgba(255, 184, 77, 0.92);
+}
+
+.dmg-parry {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8cf2ff;
+  text-shadow:
+    -1px -1px 0 #04151c,
+    1px -1px 0 #04151c,
+    -1px 1px 0 #04151c,
+    1px 1px 0 #04151c,
+    0 0 16px rgba(124, 232, 255, 0.95);
+}
+
+.dmg-player {
+  font-size: 22px;
+  color: #ff4c54;
+  text-shadow:
+    -1px -1px 0 #1a0304,
+    1px -1px 0 #1a0304,
+    -1px 1px 0 #1a0304,
+    1px 1px 0 #1a0304,
+    0 0 12px rgba(209, 54, 60, 0.92);
+}
+
+/* --------------------------------------------------------------------------
+   Lore Scroll Modal
+   -------------------------------------------------------------------------- */
+
+.hud-lore-modal {
+  z-index: 520;
+}
+
+.hud-lore-card {
+  width: min(560px, 92vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 32px 24px;
+  background-color: rgba(14, 13, 15, 0.95);
+}
+
+.hud-lore-kicker {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--bronze-light);
+  margin-bottom: 6px;
+}
+
+.hud-lore-title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 8px #000;
+}
+
+.hud-lore-body {
+  overflow-y: auto;
+  padding: 12px 6px 16px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-parchment);
+  white-space: pre-line;
+  text-align: left;
+  letter-spacing: 0.02em;
+}
+
+.hud-lore-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Pause Menu Modal / Drawer
+   -------------------------------------------------------------------------- */
+
+.hud-pause-modal {
+  z-index: 550;
+}
+
+.hud-pause-panel {
+  width: min(520px, 92vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 28px 22px;
+}
+
+.hud-pause-section {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.hud-pause-section-title {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+  border-bottom: 1px solid var(--bronze-dark);
+  padding-bottom: 4px;
+}
+
+.hud-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--ink-parchment);
+}
+
+.hud-setting-label {
+  letter-spacing: 0.05em;
+}
+
+.hud-setting-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-preset-group {
+  display: flex;
+  gap: 4px;
+}
+
+.hud-preset-btn {
+  padding: 5px 11px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  background: #101116;
+  border: 1px solid var(--bronze-dark);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.14s ease;
+}
+
+.hud-preset-btn:hover {
+  color: var(--ink-parchment);
+  border-color: var(--bronze-mid);
+}
+
+.hud-preset-btn.is-active {
+  color: var(--gold-bright);
+  border-color: var(--gold-antique);
+  background: linear-gradient(180deg, #3b2e1c, #20180f);
+  box-shadow: inset 0 1px 0 rgba(242, 207, 132, 0.35);
+}
+
+.hud-toggle-btn {
+  min-width: 68px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  background: #0e1015;
+  border: 1px solid var(--bronze-dark);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.14s ease;
+}
+
+.hud-toggle-btn.is-on {
+  color: #8ee6b3;
+  border-color: var(--stam-end);
+  background: rgba(29, 77, 53, 0.45);
+}
+
+.hud-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 190px;
+}
+
+.hud-slider-val {
+  min-width: 40px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--gold-bright);
+}
+
+.hud-pause-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.hud-pause-actions .span-full {
+  grid-column: 1 / -1;
+}
+
+/* --------------------------------------------------------------------------
+   Death Overlay ("THE CURSE RECLAIMS YOU")
+   -------------------------------------------------------------------------- */
+
+.hud-death-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  pointer-events: auto;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(62, 10, 14, 0.72) 0%,
+    rgba(16, 3, 5, 0.92) 58%,
+    rgba(4, 1, 2, 0.98) 100%
+  );
+  animation: deathFogReveal 1.3s ease-out forwards;
+}
+
+.hud-death-banner {
+  width: 100%;
+  padding: 28px 24px;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(8, 2, 3, 0.85) 22%,
+    rgba(8, 2, 3, 0.9) 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  border-top: 1px solid rgba(176, 40, 46, 0.45);
+  border-bottom: 1px solid rgba(176, 40, 46, 0.45);
+}
+
+.hud-death-title {
+  font-size: clamp(28px, 4.5vw, 52px);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #cf343a;
+  text-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.95),
+    0 0 32px rgba(209, 54, 60, 0.65);
+  animation: deathTextExpand 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hud-death-sub {
+  margin-top: 10px;
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  color: #b89c98;
+}
+
+/* --------------------------------------------------------------------------
+   Victory Overlay (Ashen Sovereign Vanquished)
+   -------------------------------------------------------------------------- */
+
+.hud-victory-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  pointer-events: auto;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(42, 32, 16, 0.72) 0%,
+    rgba(9, 8, 12, 0.93) 65%,
+    rgba(3, 3, 5, 0.98) 100%
+  );
+  animation: gothicFadeIn 0.8s ease-out forwards;
+}
+
+.hud-victory-panel {
+  width: min(540px, 92vw);
+  padding: 32px 34px 28px;
+  text-align: center;
+  border-color: var(--gold-antique);
+}
+
+.hud-victory-kicker {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--bronze-light);
+  margin-bottom: 8px;
+}
+
+.hud-victory-title {
+  font-size: clamp(24px, 3.6vw, 36px);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 12px #000, 0 0 26px rgba(212, 169, 87, 0.55);
+}
+
+.hud-victory-epitaph {
+  margin-top: 10px;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--ink-parchment);
+}
+
+.hud-victory-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.hud-victory-stat-box {
+  padding: 12px 10px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--bronze-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-victory-stat-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.hud-victory-stat-val {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+/* --------------------------------------------------------------------------
+   Animations
+   -------------------------------------------------------------------------- */
+
+@keyframes gothicFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes crestGoldPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(212, 169, 87, 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(242, 207, 132, 0.95));
+  }
+}
+
+@keyframes levelBadgeFloat {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0px);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-2px);
+  }
+}
+
+@keyframes lowHpPulse {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.38);
+  }
+}
+
+@keyframes subtlePulse {
+  0%, 100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes staggerFlash {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
+@keyframes reticleSpin {
+  from {
+    transform: rotate(45deg);
+  }
+  to {
+    transform: rotate(405deg);
+  }
+}
+
+@keyframes reticleSpinReverse {
+  from {
+    transform: rotate(45deg);
+  }
+  to {
+    transform: rotate(-315deg);
+  }
+}
+
+@keyframes promptPop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastFadeOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+@keyframes regionBannerCycle {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.96);
+  }
+  16% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.02);
+  }
+}
+
+@keyframes deathFogReveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes deathTextExpand {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.12em;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.24em;
+    transform: scale(1);
+  }
+}

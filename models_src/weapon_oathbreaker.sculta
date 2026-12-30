@@ -1,0 +1,15 @@
+# Oathbreaker's Longsword — Starter blade of the Ancient Cursed Knight
+
+_grip = cyl(0.025, 0.28, segs=6)
+_pommel = sphere(0.048, segs=6, rings=4) | move(0, 0, -0.17)
+hilt = _grip | add(_pommel) | flat() | mat("dark_leather", color=(0.24, 0.16, 0.14), metallic=0.25, roughness=0.78)
+
+_guard_bar = extrude2d([(-0.22, 0.12), (-0.25, 0.17), (0.0, 0.20), (0.25, 0.17), (0.22, 0.12), (0.0, 0.14)], -0.036, 0.036, plane="xz")
+guard = _guard_bar | flat() | mat("weathered_iron", color=(0.30, 0.27, 0.24), metallic=0.75, roughness=0.52)
+
+# Tapered gothic blade with ancient battle notch
+_blade_body = extrude2d([(0.0, 0.18), (0.064, 0.22), (0.056, 0.82), (0.042, 0.86), (0.054, 0.90), (0.044, 1.32), (0.0, 1.56), (-0.044, 1.32), (-0.058, 0.22)], -0.016, 0.016, plane="xz")
+blade = _blade_body | flat() | mat("cursed_steel", color=(0.45, 0.48, 0.54), metallic=0.82, roughness=0.38)
+
+# Faint cursed cyan-violet rune strip near fuller
+curse_rune = box(0.018, 0.036, 0.55) | move(0, 0, 0.56) | flat() | mat("curse_sigil", color=(0.35, 0.92, 0.88), emissive=(0.30, 0.85, 0.82), roughness=0.2)

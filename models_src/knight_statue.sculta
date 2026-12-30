@@ -1,0 +1,25 @@
+# Ancient Knight Statue — Weathered monolithic monument leaning on greatsword
+
+# Pedestal
+_p1 = box(2.4, 2.4, 0.6) | move(0, 0, 0.3)
+_p2 = box(1.9, 1.9, 0.35) | move(0, 0, 0.775)
+pedestal = _p1 | add(_p2) | flat() | mat("moss_stone", color=(0.24, 0.27, 0.25), metallic=0.05, roughness=0.94)
+
+# Cloaked towering knight figure
+_robe = cone(0.76, 0.46, 1.85, segs=7) | move(0, 0, 1.875)
+_torso = box(0.96, 0.56, 0.92) | move(0, 0, 3.10)
+_pauldron_l = sphere(0.32, segs=6, rings=4) | move(-0.62, 0, 3.38)
+_pauldron_r = sphere(0.32, segs=6, rings=4) | move(0.62, 0, 3.38)
+_head = cone(0.26, 0.20, 0.52, segs=7) | move(0, 0, 3.82)
+_horn_l = cone(0.07, 0.015, 0.36, segs=5) | rot(15, -48, 0) | move(-0.28, -0.02, 4.02)
+_horn_r = _horn_l | mirror("x")
+statue_body = _robe | add(_torso) | add(_pauldron_l) | add(_pauldron_r) | add(_head) | add(_horn_l) | add(_horn_r) | flat() | mat("weathered_stone", color=(0.28, 0.30, 0.29), metallic=0.08, roughness=0.92)
+
+# Stone greatsword planted vertically in front
+_sword_blade = box(0.22, 0.07, 1.85) | move(0, -0.52, 1.92)
+_sword_guard = box(0.78, 0.14, 0.12) | move(0, -0.52, 2.86)
+_sword_hilt = cyl(0.055, 0.46, segs=6) | move(0, -0.52, 3.12)
+statue_sword = _sword_blade | add(_sword_guard) | add(_sword_hilt) | flat() | mat("carved_basalt", color=(0.20, 0.22, 0.23), metallic=0.15, roughness=0.88)
+
+# Faint ghostly rune glowing along sword face
+statue_rune = box(0.05, 0.085, 0.95) | move(0, -0.52, 2.05) | flat() | mat("spectral_rune", color=(0.35, 0.88, 0.82), emissive=(0.30, 0.82, 0.78), roughness=0.25)

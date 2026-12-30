@@ -1,0 +1,18 @@
+# Pale Crescent Katana — Moon-forged curved frost blade
+
+_grip = cyl(0.022, 0.34, segs=6) | move(0, 0, -0.02)
+_tsuba = cyl(0.068, 0.022, segs=8) | move(0, 0, 0.16)
+hilt = _grip | add(_tsuba) | flat() | mat("lunar_silk", color=(0.14, 0.18, 0.28), metallic=0.35, roughness=0.65)
+
+# Gently curving slender katana blade
+_blade_pts = [
+  (0.0, 0.17), (0.042, 0.18), (0.056, 0.65), (0.088, 1.15), (0.145, 1.62), (0.165, 1.78),
+  (0.112, 1.64), (0.052, 1.16), (0.018, 0.66), (-0.008, 0.18)
+]
+blade = extrude2d(_blade_pts, -0.011, 0.011, plane="xz") | flat() | mat("moon_steel", color=(0.68, 0.78, 0.90), metallic=0.88, roughness=0.25)
+
+_hamon_pts = [
+  (0.026, 0.22), (0.042, 0.65), (0.072, 1.15), (0.128, 1.60), (0.148, 1.72),
+  (0.118, 1.60), (0.060, 1.15), (0.028, 0.65), (0.012, 0.22)
+]
+frost_edge = extrude2d(_hamon_pts, -0.013, 0.013, plane="xz") | flat() | mat("lunar_frost", color=(0.55, 0.92, 1.0), emissive=(0.45, 0.88, 1.0), roughness=0.15)

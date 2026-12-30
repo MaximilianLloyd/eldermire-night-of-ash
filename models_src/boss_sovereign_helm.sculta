@@ -1,0 +1,12 @@
+# Ashen Sovereign — Jagged Cinder Crown & Dread Helm (Final Boss)
+
+_skull = revolve([(0.24, 0.0), (0.26, 0.18), (0.25, 0.36), (0.18, 0.50), (0.0, 0.56)], segs=8)
+_visor = box(0.36, 0.18, 0.05) | move(0, -0.22, 0.28)
+helm = _skull | cut(_visor) | flat() | mat("obsidian_plate", color=(0.10, 0.09, 0.12), metallic=0.80, roughness=0.40)
+
+_spire = extrude2d([(-0.045, 0.42), (0.0, 0.86), (0.045, 0.42)], -0.025, 0.025, plane="xz") | move(0, -0.22, 0)
+_crown_spires = _spire | radial(7, r=0, axis="z")
+_band = pipe(0.255, 0.22, 0.08, segs=8) | move(0, 0, 0.42)
+crown = _crown_spires | add(_band) | flat() | mat("cinder_gold", color=(0.48, 0.30, 0.16), metallic=0.85, roughness=0.38)
+
+ember_eyes = box(0.24, 0.05, 0.036) | move(0, -0.22, 0.28) | flat() | mat("sovereign_ember", color=(1.0, 0.32, 0.08), emissive=(1.0, 0.28, 0.05), roughness=0.15)

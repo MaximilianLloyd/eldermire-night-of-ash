@@ -1,0 +1,11 @@
+# Mire-Fang Spear — Venomous emerald-tipped gothic polearm
+
+_shaft = cyl(0.024, 2.15, segs=6) | move(0, 0, 0.78)
+_butt = cone(0.032, 0.008, 0.18, segs=6) | rot(180, 0, 0) | move(0, 0, -0.38)
+shaft = _shaft | add(_butt) | flat() | mat("bog_wood", color=(0.16, 0.20, 0.15), metallic=0.12, roughness=0.88)
+
+_wings = extrude2d([(-0.18, 1.72), (-0.06, 1.92), (0.06, 1.92), (0.18, 1.72), (0.06, 1.80), (-0.06, 1.80)], -0.025, 0.025, plane="xz")
+_blade = extrude2d([(0.0, 1.82), (0.10, 2.02), (0.06, 2.38), (0.0, 2.66), (-0.06, 2.38), (-0.10, 2.02)], -0.018, 0.018, plane="xz")
+spear_head = _wings | add(_blade) | flat() | mat("tarnished_steel", color=(0.24, 0.29, 0.26), metallic=0.78, roughness=0.45)
+
+venom_core = extrude2d([(0.0, 1.90), (0.036, 2.06), (0.022, 2.42), (0.0, 2.56), (-0.022, 2.42), (-0.036, 2.06)], -0.022, 0.022, plane="xz") | flat() | mat("mire_venom", color=(0.28, 0.95, 0.48), emissive=(0.22, 0.92, 0.40), roughness=0.2)
